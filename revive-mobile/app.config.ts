@@ -24,7 +24,7 @@ const config: ExpoConfig = {
     versionCode: 2,
     package: 'com.reviveapp.revive',
     adaptiveIcon: { backgroundColor: '#F8F3E9' },
-    predictiveBackGestureEnabled: true,
+    predictiveBackGestureEnabled: false,
   },
   extra: {
     environment: appEnvironment,
