@@ -1,21 +1,26 @@
 import React from 'react';
 import { Alert } from 'react-native';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { beforeEach, expect, it, jest } from '@jest/globals';
 import HabitDetailScreen from '../../../app/(app)/habits/[id]';
 import { useBootstrap } from '@/features/bootstrap/use-bootstrap';
 import { useReviveMutations } from '@/features/mutations/use-revive-mutations';
 import { reviveApi } from '@/core/api/repositories';
 import type { BootstrapData } from '@/domain/types';
+import { localDateKey } from '@/domain/formats';
+import { checkinSelection } from '@/features/checkin/selection-preferences';
 
 const mockPush = jest.fn(), mockBack = jest.fn();
 let mockHabitId = 'h';
-const mockCreateRecord = jest.fn<ReturnType<typeof useReviveMutations>['createRecord']>();
+const mockCreateRecord = jest.fn<ReturnType<typeof useReviveMutations>['createRecordWithReceipt']>();
 const mockCreateRelapse = jest.fn<ReturnType<typeof useReviveMutations>['createRelapse']>();
 jest.mock('expo-router', () => ({ useLocalSearchParams: () => ({ id: mockHabitId }), useRouter: () => ({ push: mockPush, back: mockBack }), Stack: { Screen: () => null } }));
 jest.mock('@/features/bootstrap/use-bootstrap', () => ({ useBootstrap: jest.fn(), bootstrapKey: (id: string) => ['bootstrap', id] }));
 jest.mock('@/features/auth/session-context', () => ({ useSession: () => ({ user: { id: 'u' } }) }));
-jest.mock('@/features/mutations/use-revive-mutations', () => ({ useReviveMutations: () => ({ createRecord: mockCreateRecord, createRelapse: mockCreateRelapse }) }));
+jest.mock('@/features/mutations/use-revive-mutations', () => ({ useReviveMutations: () => ({ createRecordWithReceipt: mockCreateRecord, createRelapse: mockCreateRelapse }) }));
+jest.mock('@/core/auth/token-store', () => ({ tokenStore: { getGeneration: () => 1, isCurrent: () => true } }));
+jest.mock('@/core/storage/database', () => ({ getPendingMutations: jest.fn(async () => []) }));
+jest.mock('@/features/checkin/selection-preferences', () => ({ checkinSelection: { get: jest.fn(), set: jest.fn() } }));
 jest.mock('@/core/api/repositories', () => ({ reviveApi: { deleteAddiction: jest.fn(async () => undefined) } }));
 jest.mock('@/core/query/client', () => ({ queryClient: { invalidateQueries: jest.fn(async () => undefined) } }));
 jest.mock('@react-native-community/netinfo', () => ({ fetch: async () => ({ isConnected: true }) }));
@@ -40,31 +45,55 @@ beforeEach(() => {
   mockHabitId = 'h';
   jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
   jest.mocked(useBootstrap).mockReturnValue({ data, isLoading: false } as ReturnType<typeof useBootstrap>);
-  mockCreateRecord.mockResolvedValue('synced'); mockCreateRelapse.mockResolvedValue('queued');
+  mockCreateRecord.mockResolvedValue({ id: 'intent', status: 'synced' }); mockCreateRelapse.mockResolvedValue('queued');
 });
 
 it('never carries a check-in draft into a different habit on the same route', async () => {
   const view = await render(<HabitDetailScreen />);
   await fireEvent.press(screen.getByLabelText('Humor: Bem'));
-  await fireEvent.changeText(screen.getByLabelText('Gatilhos'), 'Rascunho do primeiro hábito');
+  await fireEvent.press(screen.getByRole('button', { name: 'Adicionar reflexão (opcional)' }));
+  await fireEvent.changeText(screen.getByLabelText('Gatilhos (opcional)'), 'Rascunho do primeiro hábito');
   mockHabitId = 'other';
   jest.mocked(useBootstrap).mockReturnValue({ data: { ...data, vicios: [{ ...data.vicios[0]!, id: 'other', nome_vicio: 'Outro hábito' }] }, isLoading: false } as ReturnType<typeof useBootstrap>);
   await view.rerender(<HabitDetailScreen />);
-  expect(screen.getByLabelText('Gatilhos').props.value).toBe('');
-  expect(screen.getByLabelText('Humor').props.value).toBe('');
+  expect(screen.queryByLabelText('Gatilhos (opcional)')).toBeNull();
+  expect(screen.getAllByRole('radio').every(item => !item.props.accessibilityState.checked)).toBe(true);
 });
 
 it('keeps an unselected mood and preserves check-in drafts while switching the three sections', async () => {
   await render(<HabitDetailScreen />);
+  expect(screen.getByRole('button', { name: 'Salvar check-in' })).toBeDisabled();
   expect(screen.getAllByRole('radio').every(item => !item.props.accessibilityState.checked)).toBe(true);
   await fireEvent.press(screen.getByLabelText('Humor: Bem'));
-  await fireEvent.changeText(screen.getByLabelText('Gatilhos'), 'Um dia cansativo');
+  await fireEvent.press(screen.getByRole('button', { name: 'Adicionar reflexão (opcional)' }));
+  await fireEvent.changeText(screen.getByLabelText('Gatilhos (opcional)'), 'Um dia cansativo');
   await fireEvent.press(screen.getByRole('tab', { name: 'Recaída' }));
-  expect(screen.queryByLabelText('Gatilhos')).toBeNull();
+  expect(screen.queryByLabelText('Gatilhos (opcional)')).toBeNull();
   await fireEvent.press(screen.getByRole('tab', { name: 'Check-in' }));
-  expect(screen.getByLabelText('Gatilhos').props.value).toBe('Um dia cansativo');
+  expect(screen.getByLabelText('Gatilhos (opcional)').props.value).toBe('Um dia cansativo');
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Salvar check-in' })).toBeEnabled());
   await fireEvent.press(screen.getByRole('button', { name: 'Salvar check-in' }));
-  expect(mockCreateRecord).toHaveBeenCalledWith({ vicio_id: 'h', humor: 'Bem', gatilhos: 'Um dia cansativo', conquistas: undefined, observacoes: undefined });
+  expect(mockCreateRecord).toHaveBeenCalledWith({ vicio_id: 'h', humor: 'Bem', gatilhos: 'Um dia cansativo', conquistas: undefined, observacoes: undefined, data_registro: localDateKey(), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+  expect(checkinSelection.get).not.toHaveBeenCalled();
+  expect(checkinSelection.set).not.toHaveBeenCalled();
+});
+
+it('avisa sobre check-in existente e exige confirmação para registrar outro', async () => {
+  jest.mocked(useBootstrap).mockReturnValue({ data: { ...data, registros: [{ id: 'today', vicio_id: 'h', data_registro: localDateKey(), humor: 'Bem' }] }, isLoading: false } as ReturnType<typeof useBootstrap>);
+  await render(<HabitDetailScreen />);
+  expect(screen.getByText(/Já há check-in para este hábito hoje/)).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Salvar check-in' })).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Registrar outro check-in' }));
+  expect(screen.getByRole('button', { name: 'Salvar check-in' })).toBeDisabled();
+});
+
+it('usa o hábito da tela sem consultar ou alterar a seleção da jornada', async () => {
+  jest.mocked(useBootstrap).mockReturnValue({ data: { ...data, vicios: [{ ...data.vicios[0]!, id: 'other', nome_vicio: 'Outro hábito' }, ...data.vicios] }, isLoading: false } as ReturnType<typeof useBootstrap>);
+  await render(<HabitDetailScreen />);
+  expect(screen.getByText('Hábito: Hábito de teste')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Escolher hábito' })).toBeNull();
+  expect(checkinSelection.get).not.toHaveBeenCalled();
+  expect(checkinSelection.set).not.toHaveBeenCalled();
 });
 
 it('confirms each relapse choice and preserves the non-reset/reset contracts', async () => {
