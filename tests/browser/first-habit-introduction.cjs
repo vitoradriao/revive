@@ -136,6 +136,7 @@ const peer = (page, patch) => page.evaluate(async patch => {
             assert.equal((await localRows(a, 'outbox')).some(row => row.id === intentId), true);
             await post('drop-record-responses', { enabled: false });
             // Conflito por outra sessão requer consulta; o ID do hábito e a intenção não mudam.
+            await enabled(button(a, 'Concluir introdução'));
             await peer(a, { indicator_order: ['accumulated_savings'] });
             await button(a, 'Concluir introdução').click(); await region(a).getByRole('alert').waitFor();
             assert.equal(await button(a, 'Concluir introdução').isDisabled(), true);
