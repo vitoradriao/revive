@@ -116,7 +116,11 @@
   .revive-sidebar {
     width: 88px;
     flex: 0 0 88px;
-    min-height: calc(100vh - 48px);
+    height: calc(100vh - 48px);
+    align-self: flex-start;
+    position: sticky;
+    top: 24px;
+    overflow-y: auto;
     border-radius: 34px;
     background: #121212;
     color: #fbfaf5;
