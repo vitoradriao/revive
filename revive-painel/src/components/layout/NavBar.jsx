@@ -59,7 +59,7 @@ const NavBar = ({ variant = 'mobile' }) => {
           <BarChart3 className="w-6 h-6" />
         </button>
 
-        <nav className="mt-12 grid gap-3 flex-1" aria-label="Menu principal">
+        <nav className="mt-12 grid content-start gap-3 flex-1" aria-label="Menu principal">
           {allItems.map((item) => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path;
