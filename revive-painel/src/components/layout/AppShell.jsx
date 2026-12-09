@@ -25,8 +25,8 @@
  * @see {@link ProtectedRoute} Wrapper de autenticacao que envolve o AppShell
  */
 
-import React from 'react';
-import { Outlet } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { Link, Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import Header from './Header';
 import NavBar from './NavBar';
 import ConfirmModal from '../ui/ConfirmModal';
@@ -36,7 +36,6 @@ import NovoVicioWizard from '../modals/NovoVicioWizard';
 import { useUI } from '../../contexts/UIContext';
 import { useData } from '../../contexts/DataContext';
 import { useOffline } from '../../contexts/OfflineContext';
-import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 
 /**
@@ -49,6 +48,11 @@ import { useAuth } from '../../contexts/AuthContext';
  * @returns {JSX.Element} Estrutura de layout com Header, NavBar, Outlet e camadas de UI
  */
 const AppShell = () => {
+  const { pathname } = useLocation();
+  const navigationType = useNavigationType();
+  useEffect(() => {
+    if (navigationType !== 'POP') window.scrollTo(0, 0);
+  }, [pathname, navigationType]);
   const {
     confirmModal,
     alert,
