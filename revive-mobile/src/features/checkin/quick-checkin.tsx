@@ -16,21 +16,21 @@ import { recordSchema } from './record-schema';
 import { RecordDetails } from './record-details';
 import { useLocalDay } from './use-local-day';
 
-export function QuickCheckin() {
+export function QuickCheckin({ habitId }: { habitId?: string } = {}) {
   const { user, isRestoring } = useSession();
   const { data } = useBootstrap();
   if (isRestoring || !user || !data || data.usuario.id !== user.id) return null;
   // Account changes destroy drafts, selection and asynchronous confirmations.
-  return <CheckinForm key={user.id} userId={user.id} data={data} />;
+  return <CheckinForm key={`${user.id}:${habitId ?? ''}`} userId={user.id} data={data} habitId={habitId} />;
 }
 
-function CheckinForm({ userId, data }: { userId: string; data: BootstrapData }) {
+function CheckinForm({ userId, data, habitId }: { userId: string; data: BootstrapData; habitId?: string }) {
   const router = useRouter();
   const mutations = useReviveMutations();
   const today = useLocalDay();
   const habits = data.vicios.filter(habit => habit.usuario_id === userId && habit.ativo !== false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState(Boolean(habitId));
   const [choosing, setChoosing] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [consulting, setConsulting] = useState(false);
@@ -45,7 +45,7 @@ function CheckinForm({ userId, data }: { userId: string; data: BootstrapData }) 
   const sending = useRef(false);
   const mounted = useRef(true);
   const [generation] = useState(() => tokenStore.getGeneration());
-  const habit = habits.find(item => item.id === selectedId) || habits[0];
+  const habit = habitId ? habits.find(item => item.id === habitId) : habits.find(item => item.id === selectedId) || habits[0];
   const records = data.registros.filter(record => record.vicio_id === habit?.id && record.data_registro === today);
   const savedToday = Boolean(saved && !saved.leftQueue && habit && saved.record.vicio_id === habit.id && saved.record.data_registro === today);
   const hasToday = records.length > 0 || savedToday;
@@ -55,13 +55,16 @@ function CheckinForm({ userId, data }: { userId: string; data: BootstrapData }) 
 
   useEffect(() => {
     mounted.current = true;
+    if (habitId) {
+      return () => { mounted.current = false; };
+    }
     void checkinSelection.get(userId).then(id => {
       if (mounted.current) setSelectedId(id);
     }).catch(() => undefined).finally(() => {
       if (mounted.current) setReady(true);
     });
     return () => { mounted.current = false; };
-  }, [userId]);
+  }, [userId, habitId]);
 
   // A durable intent can later be acknowledged or fail during background sync.
   const savedId = saved?.receipt.id;
@@ -114,7 +117,7 @@ function CheckinForm({ userId, data }: { userId: string; data: BootstrapData }) 
       setHumor(''); setGatilhos(''); setConquistas(''); setObservacoes('');
       setExpanded(false);
       Keyboard.dismiss();
-      void checkinSelection.set(userId, habit.id).catch(() => undefined);
+      if (!habitId) void checkinSelection.set(userId, habit.id).catch(() => undefined);
     } catch {
       if (current()) setError('Não foi possível confirmar o salvamento no aparelho. Seus campos foram mantidos; tente novamente.');
     } finally {
@@ -133,7 +136,7 @@ function CheckinForm({ userId, data }: { userId: string; data: BootstrapData }) 
     <Text accessibilityRole="header" style={textStyles.heading}>Check-in rápido</Text>
     <Text style={textStyles.muted}>Hoje, {displayDate(today)} · dia local do aparelho</Text>
     <Text style={textStyles.body}>Hábito: {habit.nome_vicio}</Text>
-    {habits.length > 1 ? <AppButton title="Escolher hábito" variant="secondary" disabled={saving || !ready} accessibilityState={{ expanded: choosing }} onPress={() => setChoosing(!choosing)} /> : null}
+    {!habitId && habits.length > 1 ? <AppButton title="Escolher hábito" variant="secondary" disabled={saving || !ready} accessibilityState={{ expanded: choosing }} onPress={() => setChoosing(!choosing)} /> : null}
     {choosing ? <View accessibilityRole="radiogroup" accessibilityLabel="Hábito do check-in" style={styles.options}>
       {habits.map(item => <Pressable key={item.id} accessibilityRole="radio" accessibilityLabel={item.nome_vicio} accessibilityState={{ checked: item.id === habit.id, disabled: saving }} disabled={saving} onPress={() => select(item.id)} style={[styles.option, item.id === habit.id && styles.selected]}>
         <Text style={textStyles.body}>{item.nome_vicio}{item.id === habit.id ? ' · Selecionado' : ''}</Text>

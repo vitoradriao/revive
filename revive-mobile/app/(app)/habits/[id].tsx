@@ -8,12 +8,11 @@ import { useReviveMutations } from '@/features/mutations/use-revive-mutations';
 import { AppButton, Card, DataUnavailable, EmptyState, Field, LoadingState, Screen, textStyles } from '@/ui/components';
 import { colors, radius, spacing } from '@/ui/theme';
 import { BackHeader, Disclosure, EditorialTitle, editorialStyles, Flourish, SectionTabs } from '@/ui/editorial';
-import { MoodPicker } from '@/ui/mood-picker';
 import { coverageLabel, currentStreak, distinctCheckinDays, formatCurrency, milestoneCategoryLabel, sequenceSavings } from '@/domain/metrics';
 import { reviveApi } from '@/core/api/repositories';
 import { queryClient } from '@/core/query/client';
 import { useSession } from '@/features/auth/session-context';
-import { recordSchema } from '@/features/checkin/record-schema';
+import { QuickCheckin } from '@/features/checkin/quick-checkin';
 import { RecordTimeline } from '@/features/diary/record-timeline';
 import { HabitManagement } from '@/features/habits/habit-management';
 
@@ -33,10 +32,6 @@ function HabitDetailScreen({ id, initialSection }: { id: string; initialSection?
   const { user } = useSession();
   const { data, isLoading, error, refetch } = useBootstrap();
   const mutations = useReviveMutations();
-  const [humor, setHumor] = useState('');
-  const [gatilhos, setGatilhos] = useState('');
-  const [conquistas, setConquistas] = useState('');
-  const [observacoes, setObservacoes] = useState('');
   const [motivo, setMotivo] = useState('');
   const [saving, setSaving] = useState(false);
   const [section, setSection] = useState<Section>(initialSection === 'relapse' || initialSection === 'records' ? initialSection : 'checkin');
@@ -53,20 +48,6 @@ function HabitDetailScreen({ id, initialSection }: { id: string; initialSection?
 
   if (isLoading && !data) return <Screen scroll={false}><BackHeader section="Hábito" onBack={() => router.back()} /><LoadingState /></Screen>;
   if (!habit) return <Screen><BackHeader section="Hábito" onBack={() => router.back()} />{error && !data ? <DataUnavailable onRetry={() => void refetch()} /> : <><EmptyState title="Hábito não encontrado" body="Atualize os dados e tente novamente." /><AppButton title="Atualizar dados" variant="secondary" onPress={() => void refetch()} /></>}</Screen>;
-
-  const submitRecord = async () => {
-    if (inFlight.current || habit.ativo === false) return;
-    const parsed = recordSchema.safeParse({ humor, gatilhos: gatilhos || undefined, conquistas: conquistas || undefined, observacoes: observacoes || undefined });
-    if (!parsed.success) return Alert.alert('Revise o registro', parsed.error.issues[0]?.message);
-    inFlight.current = true; setSaving(true);
-    try {
-      const status = await mutations.createRecord({ vicio_id: habit.id, ...parsed.data });
-      setHumor(''); setGatilhos(''); setConquistas(''); setObservacoes('');
-      Alert.alert(status === 'queued' ? 'Salvo no aparelho' : 'Registro salvo', status === 'queued' ? 'Será sincronizado quando a conexão voltar.' : 'Seu check-in foi registrado.');
-    } catch (error) {
-      Alert.alert('Não foi possível salvar', error instanceof Error ? error.message : 'Tente novamente.');
-    } finally { inFlight.current = false; setSaving(false); }
-  };
 
   const submitRelapse = (resetarContador: boolean) => {
     if (inFlight.current || confirming.current || habit.ativo === false) return;
@@ -117,7 +98,7 @@ function HabitDetailScreen({ id, initialSection }: { id: string; initialSection?
       <Stack.Screen options={{ title: habit.nome_vicio }} />
       <BackHeader section={`${habit.nome_vicio}${section === 'relapse' ? ' · Recaída' : section === 'records' ? ' · Registros' : ''}`} onBack={() => router.back()} />
       <SectionTabs tabs={sections} selected={section} onSelect={setSection} variant="pill" disabled={saving} />
-      {section === 'checkin' ? <>
+      <View style={{ gap: spacing.md, display: section === 'checkin' ? 'flex' : 'none' }}>
         <Card style={styles.summary}>
           <View style={[editorialStyles.row, { flexWrap: 'wrap' }]}><View style={styles.summaryDays}><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} accessibilityLabel={`Sequência atual: ${streak?.value == null ? 'histórico indisponível' : `${streak.value} dias`}`} style={styles.days}>{streak?.value ?? '—'}</Text><Text style={editorialStyles.note}>dias</Text></View><View style={editorialStyles.pill}><Text style={styles.badge}>SUA JORNADA</Text></View></View>
           <Text style={styles.summaryText}>{savings?.value == null ? 'Economia da sequência indisponível' : `${formatCurrency(savings.value)} de economia estimada na sequência`}</Text>
@@ -125,14 +106,7 @@ function HabitDetailScreen({ id, initialSection }: { id: string; initialSection?
           {habit.progresso?.pendente ? <Text accessibilityLiveRegion="polite" style={styles.summaryText}>Progresso pendente de sincronização.</Text> : null}
         </Card>
         {habit.ativo !== false ? <>
-          <EditorialTitle title="Como foi seu dia?" emphasis="Pode ser sincero." compact />
-          <MoodPicker value={humor} onChange={setHumor} disabled={saving} />
-          <Field maxLength={100} label="Humor" value={humor} editable={!saving} onChangeText={setHumor} placeholder="Ou descreva como está se sentindo" />
-          <Field maxLength={500} label="Gatilhos" value={gatilhos} editable={!saving} onChangeText={setGatilhos} placeholder="Algo tornou seu dia mais difícil?" multiline compact />
-          <Field maxLength={500} label="Conquistas" value={conquistas} editable={!saving} onChangeText={setConquistas} placeholder="Que pequena vitória você quer guardar?" multiline compact />
-          <Field maxLength={1000} label="Observações" value={observacoes} editable={!saving} onChangeText={setObservacoes} placeholder="Este espaço é seu." multiline compact />
-          <AppButton title="Salvar check-in" onPress={() => void submitRecord()} loading={saving} />
-          <Text style={styles.footer}>Um registro de cada vez.</Text>
+          <QuickCheckin habitId={habit.id} />
         </> : <Card><Text style={textStyles.body}>Hábito arquivado. O histórico permanece disponível; reative para novos registros.</Text></Card>}
         <Disclosure title="Ver progresso completo">
           <Card>
@@ -166,7 +140,8 @@ function HabitDetailScreen({ id, initialSection }: { id: string; initialSection?
             </View> : null}
           </Card>
         </Disclosure>
-      </> : section === 'relapse' ? <>
+      </View>
+      {section === 'relapse' ? <>
         <EditorialTitle title="Um dia difícil" emphasis="não apaga tudo." />
         <Card style={{ backgroundColor: colors.lavender, borderWidth: 0, gap: 12 }}><Text style={[textStyles.heading, { fontSize: 16, lineHeight: 23 }]}>Um espaço sem julgamentos.</Text><Text style={[textStyles.body, { fontSize: 14, lineHeight: 21 }]}>Este registro é privado e existe para ajudar você a refletir.</Text></Card>
         {habit.ativo !== false ? <>
@@ -176,7 +151,7 @@ function HabitDetailScreen({ id, initialSection }: { id: string; initialSection?
           <View style={styles.relapseAction}><AppButton title="Registrar e reiniciar contador" variant="softDanger" onPress={() => submitRelapse(true)} disabled={saving} /><Text style={styles.actionHint}>Reinicia a contagem de dias.</Text></View>
           <Text style={styles.footer}>Você confirma antes de registrar.</Text>
         </> : <Text style={textStyles.body}>Hábito arquivado. Reative para registrar uma recaída.</Text>}
-      </> : <>
+      </> : section === 'records' ? <>
         <EditorialTitle title="Sua história," emphasis="um dia por vez." />
         <View style={editorialStyles.row}><View style={[editorialStyles.pill, { backgroundColor: colors.lavender }]}><Text style={styles.badge}>{recentRecords.length} REGISTROS CARREGADOS</Text></View><Text style={textStyles.muted}>Mais recentes</Text></View>
         {!recentRecords.length ? <EmptyState title="Sua história começa aqui" body="Seus check-ins aparecerão neste espaço. Consulte o diário para buscar outros períodos." /> : <RecordTimeline records={recentRecords} onOpen={record => router.push({ pathname: '/(app)/records/[id]', params: { id: record.id } })} />}
@@ -186,7 +161,7 @@ function HabitDetailScreen({ id, initialSection }: { id: string; initialSection?
         <View style={editorialStyles.rule} />
         <AppButton title="Excluir hábito" variant="softDanger" onPress={deleteHabit} disabled={saving} />
         <Text style={textStyles.muted}>Também remove registros, recaídas, vontades e metas vinculados. Você confirma antes de excluir.</Text>
-      </>}
+      </> : null}
       <Disclosure title="Vontades e gerenciamento">
         <Text accessibilityRole="header" style={textStyles.heading}>Vontades</Text>
         <Text style={textStyles.muted}>Um relato de vontade é diferente de uma recaída e não reinicia o contador.</Text>
