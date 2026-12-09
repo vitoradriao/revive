@@ -7,6 +7,17 @@ const state = vi.hoisted(() => ({ offline: {} }));
 vi.mock('../../contexts/OfflineContext', () => ({ useOffline: () => state.offline }));
 vi.mock('../../services/registros.service', () => ({ listDiaryRecords: vi.fn(async () => ({ records: [] })), createDiaryRecord: vi.fn() }));
 afterEach(cleanup);
+it('destaca somente o humor selecionado', () => {
+    state.offline = { accountKey: 'a:epoch', loading: false, preferences: {} };
+    const habits = [{ id: 'a', nome_vicio: 'Primeiro' }];
+    render(<MemoryRouter><QuickCheckIn habits={habits} /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: 'Bom' }));
+    const buttons = screen.getByRole('group', { name: 'Sugestões de humor' }).querySelectorAll('button');
+    expect(screen.getByRole('button', { name: 'Bom' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Bom' })).toHaveClass('btn-accent');
+    expect([...buttons].filter(button => button.getAttribute('aria-pressed') === 'true')).toHaveLength(1);
+    expect([...buttons].filter(button => button.getAttribute('aria-pressed') === 'false').every(button => button.classList.contains('btn-secondary'))).toBe(true);
+});
 it('aplica principal como default e preserva seleção manual quando outra sessão muda ou arquiva principal', () => {
     state.offline = { accountKey: 'a:epoch', loading: true, preferences: { primary_habit_id: 'b' } };
     const habits = [{ id: 'a', nome_vicio: 'Primeiro' }, { id: 'b', nome_vicio: 'Segundo' }, { id: 'c', nome_vicio: 'Terceiro' }];
