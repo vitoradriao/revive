@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
   add: { width: 48, height: 48, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   item: { borderRadius: radius.sm, padding: spacing.md, gap: spacing.md },
   done: { backgroundColor: colors.sage },
-  progressTrack: { height: 8, borderRadius: radius.pill, backgroundColor: colors.border, overflow: 'hidden' },
+  progressTrack: { height: spacing.sm, borderRadius: radius.pill, backgroundColor: colors.border, overflow: 'hidden' },
   progressFill: { height: '100%', backgroundColor: colors.primary },
   badge: { ...editorialStyles.eyebrow, color: colors.text, fontSize: 10, letterSpacing: 0.7 },
   check: { minHeight: 44, borderRadius: radius.pill, backgroundColor: colors.text, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 10, flex: 1 },
