@@ -39,6 +39,7 @@ module.exports = function mountAccountLifecycle(app, database, secret, events) {
     app.use('/api/v2/auth/password-recovery', (req, res, next) => (mode === 'disabled' ? disabled : active)(req, res, next));
     app.post('/__test/account-mode', (req, res) => { mode = req.body.mode; res.sendStatus(204); });
     app.post('/__test/recovery-delivery', (req, res) => res.json({ code: deliveries.get(req.body.requestId) || null }));
+    app.get('/__test/recovery-last-request', (_req, res) => res.json({ request_id: [...requests.keys()].at(-1) || null }));
     return { compare: async (password, stored) => stored === 'synthetic' ? password === 'Synthetic!1' : hash(password) === stored,
         hash: async value => hash(value) };
 };
