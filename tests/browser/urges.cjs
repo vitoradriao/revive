@@ -154,6 +154,8 @@ const verifyStorageIsolation = async context => {
             assert.equal(await form.getByRole('button', { name: 'Salvar vontade', exact: true }).isDisabled(), true);
             const history = page.getByRole('region', { name: 'Histórico de vontades', exact: true });
             await history.getByText(/Cobertura parcial/).waitFor();
+            // O aviso de cobertura parcial aparece antes de a consulta terminar; espere o evento pendente.
+            await until(async () => await history.getByRole('listitem').count() === 1);
             assert.equal(await history.getByRole('listitem').count(), 1);
             await fetch(base + '/__test/hold-urge-responses', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enabled: true }) });
             await page.clock.setFixedTime(new Date('2026-10-22T15:32:42Z'));
@@ -180,7 +182,11 @@ const verifyStorageIsolation = async context => {
             assert.equal(await page.getByRole('heading', { name: 'Dias limpo', exact: true }).locator('..').innerText(), counter);
             await form.getByRole('button', { name: 'Registrar outra vontade', exact: true }).click();
             await form.getByLabel('Intensidade (0 a 10)').fill('10');
+            // Cada alteração grava o rascunho em segundo plano; espere a gravação anterior
+            // para que a última escrita seja a que contém a nota.
+            await until(async () => (await readStore(page, 'meta')).find(row => row.key === 'urgeDraft:' + habitId)?.value?.intensity === '10');
             await form.getByLabel('Nota (opcional)').fill('Rascunho sintético preservado');
+            await until(async () => { const draft = (await readStore(page, 'meta')).find(row => row.key === 'urgeDraft:' + habitId)?.value; return draft?.intensity === '10' && draft.note === 'Rascunho sintético preservado'; });
             await page.getByRole('button', { name: 'Arquivar hábito', exact: true }).click();
             await page.getByRole('button', { name: 'Confirmar arquivamento', exact: true }).click();
             await form.getByText(/Hábito arquivado. Seu rascunho/).waitFor();
@@ -216,6 +222,8 @@ const verifyStorageIsolation = async context => {
             await page.getByText(/Cobertura parcial:/).waitFor();
             await network(false);
             await page.getByRole('button', { name: 'Restaurar sessão', exact: true }).click();
+            // Navegar antes de a sessão voltar interrompe a renovação do token.
+            await page.getByText(/^Cópia local e sincronização/).waitFor();
             await page.evaluate(({ accountId, rejectedDraft, refusedPayload }) => new Promise((resolve, reject) => {
                 const open = indexedDB.open('revive-account-' + accountId);
                 open.onsuccess = () => {
