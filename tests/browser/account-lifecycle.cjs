@@ -85,6 +85,8 @@ const waitFor = async condition => {
             const receipt = await (await requested).json();
             const delivery = await (await fetch(base + '/__test/recovery-delivery', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ requestId: receipt.request_id }) })).json();
             await a.getByLabel('Código de oito dígitos').waitFor();
+            // O foco é aplicado no efeito após a confirmação; espere-o antes de afirmar.
+            await waitFor(async () => await a.getByLabel('Código de oito dígitos').evaluate(element => element === document.activeElement));
             assert.equal(await a.getByLabel('Código de oito dígitos').evaluate(element => element === document.activeElement), true);
             const output = process.env.REVIVE_BROWSER_ARTIFACTS;
             if (output) await a.getByRole('region', { name: 'Recuperar senha' }).screenshot({ path: path.join(output, `account-recovery-${engine}.png`), animations: 'disabled' });
@@ -240,7 +242,8 @@ const waitFor = async condition => {
             b.on('request', request => { if (request.method() === 'DELETE' && new URL(request.url()).pathname === '/api/v2/account') staleDeletes++; });
             await b.getByRole('button', { name: 'Excluir conta', exact: true }).click();
             await b.getByRole('button', { name: 'Confirmar exclusão permanente' }).click();
-            await b.getByRole('alert').filter({ hasText: 'A conta mudou' }).waitFor();
+            const staleDialog = b.getByRole('dialog', { name: 'Excluir sua conta permanentemente?' });
+            await staleDialog.getByRole('alert').filter({ hasText: 'A conta mudou' }).waitFor();
             assert.equal(staleDeletes, 0);
             assert.equal((await context.cookies()).filter(cookie => cookie.name === 'revive_refresh').length, 1);
             await b.reload(); await b.getByRole('heading', { name: 'Perfil', exact: true }).waitFor();
