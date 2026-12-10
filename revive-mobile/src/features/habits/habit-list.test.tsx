@@ -2,6 +2,7 @@ import React from 'react';
 import { expect, jest, test } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import HabitsScreen from '../../../app/(app)/(tabs)/habits';
+import { colors } from '@/ui/theme';
 jest.mock('expo-router', () => ({ Link: ({ children }: React.PropsWithChildren) => children }));
 jest.mock('lucide-react-native', () => ({ Plus: () => null, Eye: () => null, EyeOff: () => null }));
 jest.mock('@/features/bootstrap/use-bootstrap', () => ({ useBootstrap: () => ({ data: { vicios: [
@@ -20,4 +21,10 @@ test('lists only active habits by default and preserves access to archived detai
   expect(screen.getByText('Archived')).toBeTruthy();
   expect(screen.queryByText('Active')).toBeNull();
   expect(screen.getByText('Arquivado · histórico preservado')).toBeTruthy();
+});
+test('entrega ao Link um style único no cartão do hábito', async () => {
+  await render(<HabitsScreen />);
+  const style = screen.getByRole('button', { name: 'Ver jornada de Active' }).props.style;
+  expect(Array.isArray(style)).toBe(false);
+  expect(style).toMatchObject({ borderRadius: 28, backgroundColor: colors.lavender });
 });

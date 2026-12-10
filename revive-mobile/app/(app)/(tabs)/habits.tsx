@@ -24,7 +24,7 @@ export default function HabitsScreen() {
       <Text style={editorialStyles.eyebrow}>{habits.length} {archived ? habits.length === 1 ? 'HÁBITO ARQUIVADO' : 'HÁBITOS ARQUIVADOS' : habits.length === 1 ? 'HÁBITO EM ACOMPANHAMENTO' : 'HÁBITOS EM ACOMPANHAMENTO'}</Text>
       {!habits.length ? <EmptyState title={archived ? 'Nenhum hábito arquivado' : 'Nenhum hábito ativo'} body={archived ? 'Os hábitos arquivados aparecerão aqui.' : 'Cadastre ou reative um hábito para começar.'} /> : habits.map((habit, index) => (
         <Link key={habit.id} href={{ pathname: '/(app)/habits/[id]', params: { id: habit.id } }} asChild>
-          <Pressable accessibilityRole="button" accessibilityLabel={`Ver jornada de ${habit.nome_vicio}`} style={[styles.item, { backgroundColor: index % 2 ? colors.sage : colors.lavender }]}>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Ver jornada de ${habit.nome_vicio}`} style={StyleSheet.flatten([styles.item, { backgroundColor: index % 2 ? colors.sage : colors.lavender }])}>
             <View style={editorialStyles.pill}><Text style={styles.badge}>SUA JORNADA</Text></View>
             <Text style={styles.habitName}>{habit.nome_vicio}</Text>
             {archived ? <Text style={[textStyles.muted, { color: colors.text }]}>Arquivado · histórico preservado</Text> : null}
