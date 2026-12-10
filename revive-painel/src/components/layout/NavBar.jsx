@@ -72,6 +72,7 @@ const NavBar = ({ variant = 'mobile' }) => {
                 onClick={() => navigate(item.path)}
                 title={item.label}
                 aria-label={item.label}
+                aria-current={isActive ? 'page' : undefined}
                 className={`w-[52px] h-[52px] rounded-[18px] grid place-items-center transition ${
                   isActive
                     ? 'bg-[var(--surface)] text-[#121212]'
@@ -111,7 +112,7 @@ const NavBar = ({ variant = 'mobile' }) => {
   }
 
   return (
-    <nav className="lg:hidden surface-sand rounded-[24px] p-2 mb-5 flex gap-2 overflow-x-auto" aria-label="Menu principal">
+    <nav className="min-[1101px]:hidden sticky top-2 z-30 surface-sand rounded-[24px] p-2 mb-5 flex gap-2 overflow-x-auto" aria-label="Menu principal">
       {allItems.map((item) => {
         const Icon = item.icon;
         const isActive = location.pathname === item.path;
@@ -122,6 +123,7 @@ const NavBar = ({ variant = 'mobile' }) => {
             type="button"
             onClick={() => navigate(item.path)}
             title={item.label}
+            aria-current={isActive ? 'page' : undefined}
             className={`flex items-center gap-2 px-3 py-2 rounded-[16px] font-black transition whitespace-nowrap ${
               isActive
                 ? 'bg-[#121212] text-[#fbfaf5]'
@@ -129,7 +131,7 @@ const NavBar = ({ variant = 'mobile' }) => {
             }`}
           >
             <Icon className="w-4 h-4" />
-            <span className="hidden sm:inline">{item.label}</span>
+            <span>{item.label}</span>
           </Motion.button>
         );
       })}
@@ -141,7 +143,7 @@ const NavBar = ({ variant = 'mobile' }) => {
         title="Novo hábito"
       >
         <Plus className="w-4 h-4" />
-        <span className="hidden sm:inline">Novo</span>
+        <span>Novo</span>
       </Motion.button>
     </nav>
   );

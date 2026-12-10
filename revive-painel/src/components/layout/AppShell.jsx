@@ -76,9 +76,10 @@ const AppShell = () => {
       />}
       <div className="revive-app-frame" inert={isNewAddictionOpen}>
         <NavBar variant="sidebar" />
-        <main className="revive-shell">
+        <main className="revive-shell max-[1100px]:overflow-visible">
           <Header />
           <div className="revive-content">
+            <NavBar />
             <aside role="status" className="surface-sand rounded-xl p-3 mb-4">
               {offline.localOnly ? 'Modo local: os dados podem estar incompletos.' : 'Cópia local e sincronização'}
               {' · '}{offline.queue.length} {offline.queue.length === 1 ? 'pendência' : 'pendências'}.{' '}
@@ -87,7 +88,6 @@ const AppShell = () => {
               {!token && <button className="underline ml-3" onClick={restoreSession}>Restaurar sessão</button>}
             </aside>
             {alert && <Alert type={alert.type} onClose={() => setAlert(null)}>{alert.message}</Alert>}
-            <NavBar />
             <ErrorBoundary>
               <Outlet />
             </ErrorBoundary>
