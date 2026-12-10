@@ -7,7 +7,7 @@ const buildApiUrl = (pathParam, query = {}) => {
 
     const searchParams = new URLSearchParams();
     Object.entries(query).forEach(([key, value]) => {
-        if (key === 'path') return;
+        if (key === 'path' || key === '...path') return;
         if (Array.isArray(value)) {
             value.forEach((item) => searchParams.append(key, item));
             return;
