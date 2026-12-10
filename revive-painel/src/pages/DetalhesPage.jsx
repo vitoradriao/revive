@@ -128,17 +128,20 @@ export default function DetalhesPage() {
         loading={loading}
       />
 
+      <nav aria-label="Atalhos do hábito" className="flex gap-3 overflow-x-auto whitespace-nowrap">
+        {[
+          ['resumo', 'Resumo'], ['form-registro', 'Check-in'], ['metas', 'Metas'],
+          ['vontades', 'Vontades'], ['diario', 'Diário'], ['gerenciar', 'Gerenciar']
+        ].map(([target, label]) => <a key={target} href={`#${target}`} className="underline">{label}</a>)}
+      </nav>
       {/* Header */}
-      <div className={`${glassSurface} rounded-3xl p-6 border border-slate-700/60`}>
+      <div id="resumo" className={`${glassSurface} scroll-mt-24 rounded-3xl p-6 border border-slate-700/60`}>
         <div className="flex items-start justify-between mb-6">
           <PageHeader
             eyebrow="Foco e consistência"
             title={selectedAddiction.nome_vicio}
             description={selectedAddiction.tempo_formatado}
           />
-          <button aria-label="Excluir hábito definitivamente" onClick={() => deleteAddiction(selectedAddiction)} className="p-3 text-rose-200 hover:bg-rose-500/15 rounded-lg transition border border-rose-300/30">
-            <Trash2 className="w-6 h-6" />
-          </button>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="p-5 rounded-2xl border border-white/10 bg-white/5">
@@ -168,11 +171,16 @@ export default function DetalhesPage() {
         </button>
       </div>
 
-      <HabitManagement key={accountKey + ':' + id} habit={selectedAddiction} accountKey={accountKey} />
+      <div id="gerenciar" className="scroll-mt-24 space-y-4">
+        <HabitManagement key={accountKey + ':' + id} habit={selectedAddiction} accountKey={accountKey} />
+        <button aria-label="Excluir hábito definitivamente" onClick={() => deleteAddiction(selectedAddiction)} className="p-3 text-rose-200 hover:bg-rose-500/15 rounded-lg transition border border-rose-300/30">
+          <Trash2 className="w-6 h-6" />
+        </button>
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Meta + Metas ativas */}
-        <div className="space-y-6">
+        <div id="metas" className="space-y-6 scroll-mt-24">
           <div className={`${glassSurface} rounded-3xl p-6 border border-white/10`}>
             <h3 className="text-xl font-bold text-app mb-4 flex items-center gap-2"><Target className="w-6 h-6 text-teal-300" />Nova meta para "{selectedAddiction.nome_vicio}"</h3>
             <form onSubmit={handleSubmitMeta} className="space-y-4"><fieldset disabled={goalBusy || selectedAddiction.ativo === false} className="space-y-4">
@@ -223,11 +231,13 @@ export default function DetalhesPage() {
           )}
         </div>
 
-        <div id="form-registro"><QuickCheckIn habits={[selectedAddiction]} full /></div>
+        <div id="form-registro" className="scroll-mt-24"><QuickCheckIn habits={[selectedAddiction]} full /></div>
       </div>
-      <UrgeForm key={'urge:' + accountKey + ':' + id} habit={selectedAddiction} accountKey={offline.accountKey} />
-      <UrgeHistory key={'urges:' + accountKey + ':' + id} habitId={id} accountKey={offline.accountKey} />
-      <Diary key={accountKey + ':' + id} habitId={id} accountKey={offline.accountKey} />
+      <div id="vontades" className="scroll-mt-24 space-y-6">
+        <UrgeForm key={'urge:' + accountKey + ':' + id} habit={selectedAddiction} accountKey={offline.accountKey} />
+        <UrgeHistory key={'urges:' + accountKey + ':' + id} habitId={id} accountKey={offline.accountKey} />
+      </div>
+      <div id="diario" className="scroll-mt-24"><Diary key={accountKey + ':' + id} habitId={id} accountKey={offline.accountKey} /></div>
     </Motion.div>
   );
 }
