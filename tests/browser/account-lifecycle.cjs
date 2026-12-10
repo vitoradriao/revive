@@ -80,9 +80,10 @@ const waitFor = async condition => {
             }
             await control('account-mode', { mode: 'normal' }); await a.reload(); await a.waitForLoadState('networkidle');
             await a.getByLabel('E-mail da conta').fill('a@example.invalid');
-            const requested = a.waitForResponse(response => response.url().endsWith('/password-recovery/request'));
             await a.getByRole('button', { name: 'Solicitar código' }).click();
-            const receipt = await (await requested).json();
+            await a.getByRole('status').filter({ hasText: 'Se houver uma conta' }).waitFor();
+            const receipt = await (await fetch(base + '/__test/recovery-last-request')).json();
+            assert.match(receipt.request_id, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
             const delivery = await (await fetch(base + '/__test/recovery-delivery', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ requestId: receipt.request_id }) })).json();
             await a.getByLabel('Código de oito dígitos').waitFor();
             // O foco é aplicado no efeito após a confirmação; espere-o antes de afirmar.
@@ -145,9 +146,10 @@ const waitFor = async condition => {
             await b.goto(base + '/perfil'); await b.getByRole('heading', { name: 'Perfil', exact: true }).waitFor();
             await a.getByRole('link', { name: 'Redefinir senha por e-mail' }).click();
             await a.getByLabel('E-mail da conta').fill('a@example.invalid');
-            const profileRequest = a.waitForResponse(response => response.url().endsWith('/password-recovery/request'));
             await a.getByRole('button', { name: 'Solicitar código' }).click();
-            const profileReceipt = await (await profileRequest).json();
+            await a.getByRole('status').filter({ hasText: 'Se houver uma conta' }).waitFor();
+            const profileReceipt = await (await fetch(base + '/__test/recovery-last-request')).json();
+            assert.match(profileReceipt.request_id, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
             const profileDelivery = await (await fetch(base + '/__test/recovery-delivery', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ requestId: profileReceipt.request_id }) })).json();
             await a.getByLabel('Código de oito dígitos').waitFor(); newPassword = 'Synthetic!Profile3';
             await setSecrets(profileDelivery.code); await a.getByRole('button', { name: 'Redefinir senha', exact: true }).click();
