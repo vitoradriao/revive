@@ -90,7 +90,7 @@ describe('DataContext error handling', () => {
     );
 
     await waitFor(() => {
-      expect(mockShowToast).toHaveBeenCalledWith('error', 'Nao foi possivel carregar seus vicios.');
+      expect(mockShowToast).toHaveBeenCalledWith('error', 'Não foi possível carregar seus vícios.');
     });
   });
 

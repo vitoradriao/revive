@@ -38,7 +38,7 @@ describe('web session transport using native session rules', () => {
         expect(typeof mobile.body.refresh_token).toBe('string');
         const missing = await request(app).post('/api/v2/auth/refresh').send({});
         expect(missing.status).toBe(422);
-        expect(missing.body.mensagem).toBe('Refresh token obrigatorio.');
+        expect(missing.body.mensagem).toBe('Refresh token obrigatório.');
     });
     it('uses an HttpOnly, host-only cookie and never returns refresh token in web JSON', async () => {
         const { database, post } = fixture();

@@ -116,7 +116,7 @@ export function buildProgressView({ data, loading = false, error = null, localOn
         available: !!data, loading, error, localOnly, pendingCount: queue.length,
         conflictCount: queue.filter(intent => intent.status === 'recovery' && intent.lastError?.status === 409).length,
         updatedAt: data?.server_time || updatedAt, stale,
-        scope: 'Cópia parcial: contagens e comparações consideram somente os dados disponíveis; o bootstrap não garante todo o histórico.',
+        scope: 'Cópia parcial: os números consideram só os dados já carregados neste navegador.',
     };
 }
 

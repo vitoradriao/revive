@@ -26,6 +26,7 @@ const ToastContainer = () => {
         {toasts.map(toast => (
           <Motion.div
             key={toast.id}
+            role={toast.type === 'error' ? 'alert' : 'status'}
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, x: 80, scale: 0.95 }}
@@ -33,7 +34,7 @@ const ToastContainer = () => {
           >
             {iconMap[toast.type] || iconMap.info}
             <p className="text-sm text-app flex-1">{toast.message}</p>
-            <button onClick={() => removeToast(toast.id)} className="text-muted hover:text-app transition">
+            <button type="button" aria-label="Fechar aviso" onClick={() => removeToast(toast.id)} className="text-muted hover:text-app transition">
               <X className="w-4 h-4" />
             </button>
           </Motion.div>

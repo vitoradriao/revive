@@ -57,7 +57,7 @@ function Preview({ dataset, onCsv, onJson, onPrint }) {
         : <p role="alert"><strong>Exportação parcial.</strong> {preview.incompleteSources.length} fonte(s) não foram carregadas por completo. O arquivo será identificado como parcial.</p>}
       <p className="text-sm text-muted">
         Coleta de {new Date(dataset.collection.inicio).toLocaleString('pt-BR')} a {new Date(dataset.collection.fim).toLocaleString('pt-BR')}, sem garantia transacional entre páginas.
-        {preview.pendingExcluded ? ` ${preview.pendingExcluded} pendência(s) local(is) ainda não sincronizada(s) não entram no arquivo.` : ''}
+        {preview.pendingExcluded ? ` ${preview.pendingExcluded} ${preview.pendingExcluded === 1 ? 'pendência local ainda não sincronizada não entra' : 'pendências locais ainda não sincronizadas não entram'} no arquivo.` : ''}
         {dataset.duplicates ? ` ${dataset.duplicates} item(ns) repetido(s) entre páginas foram descartados.` : ''}
       </p>
       {preview.types.map((type) => (

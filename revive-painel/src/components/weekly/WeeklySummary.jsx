@@ -85,7 +85,7 @@ function SummaryQuery({ filters, accountKey, offline }) {
     const openOrigin = next => { setOrigin(next); setSource(null); };
     return <>
         <p role="status">{busy ? 'Carregando resumo semanal…' : !summary ? localOnly || result?.offline ? 'Offline. Nenhum resumo salvo para esta consulta.' : 'Resumo indisponível.' : 'Resumo semanal disponível.'}</p>
-        <p role="status">{pending.length} pendência(s) deste hábito na fila, separadas do consolidado. A fila pode conter registros de outros períodos.</p>
+        <p role="status">{pending.length} {pending.length === 1 ? 'pendência' : 'pendências'} deste hábito na fila, {pending.length === 1 ? 'separada' : 'separadas'} do consolidado. A fila pode conter registros de outros períodos.</p>
         {(error || result?.error) && <p role="alert">{error || result.error}</p>}
         <Button disabled={busy} onClick={() => setReload(value => value + 1)}>Atualizar resumo semanal</Button>
         {summary && <SummaryResult summary={summary} result={result} onOrigin={openOrigin} />}

@@ -118,7 +118,7 @@ const login = async (page, email) => {
             await checkin.getByRole('button', { name: 'Bom', exact: true }).click();
             await page.getByRole('button', { name: 'Salvar check-in', exact: true }).click();
             const notice = page.getByRole('status').filter({ hasText: 'Cópia parcial' });
-            await notice.getByText('1 pendência(s) local(is), fora dos indicadores e conquistas consolidados.', { exact: true }).waitFor();
+            await notice.getByText('1 pendência local, fora dos indicadores e conquistas consolidados.', { exact: true }).waitFor();
             assert.match(await notice.textContent(), /Offline/);
             assert.equal(await heatmap.getByText('2/28 dias com check-in. Uma recaída não remove a presença.', { exact: true }).count(), 1);
             if (output) await page.screenshot({ path: path.join(output, `progresso-offline-${engine}.png`), fullPage: true, animations: 'disabled' });

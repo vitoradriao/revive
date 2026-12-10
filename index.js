@@ -239,7 +239,7 @@ const apiLimiter = rateLimit({
     max: 300,
     standardHeaders: true,
     legacyHeaders: false,
-    message: { erro: 'Limite de requisicoes excedido. Tente novamente em 1 minuto.' }
+    message: { erro: 'Limite de requisições excedido. Tente novamente em 1 minuto.' }
 });
 
 /** Aplica rate limiter mais restritivo nas rotas de autenticação */
@@ -319,7 +319,7 @@ function sanitize(str) {
  * @param {Error} error - Objeto de erro capturado
  *
  * @example
- * logInternalError('Erro ao cadastrar usuario', new Error('duplicate key'));
+ * logInternalError('Erro ao cadastrar usuário', new Error('duplicate key'));
  * // [2024-01-15T10:30:00.000Z] Erro ao cadastrar usuario { message: 'duplicate key', stack: '...' }
  */
 function logInternalError(context, error) {
@@ -389,20 +389,20 @@ function parseOptionalNumber(value) {
 }
 
 function sendCadastroDatabaseError(res, error) {
-    logInternalError('Erro ao cadastrar usuario', error);
+    logInternalError('Erro ao cadastrar usuário', error);
 
     if (isSupabaseUniqueViolation(error)) {
-        return res.status(400).json({ erro: 'Email ja cadastrado' });
+        return res.status(400).json({ erro: 'Email já cadastrado' });
     }
 
     if (isSupabasePermissionError(error)) {
         return res.status(500).json({
-            erro: 'Banco sem permissao para cadastrar usuario. Verifique SUPABASE_SERVICE_ROLE_KEY no Render.',
+            erro: 'Banco sem permissão para cadastrar usuário. Verifique SUPABASE_SERVICE_ROLE_KEY no Render.',
             codigo: 'SUPABASE_PERMISSION_DENIED'
         });
     }
 
-    const payload = { erro: 'Erro ao cadastrar usuario' };
+    const payload = { erro: 'Erro ao cadastrar usuário' };
     if (!isProduction) {
         payload.detalhes = error?.message;
     }
@@ -450,17 +450,17 @@ app.post('/api/auth/cadastro', async (req, res) => {
 
         // --- Guard Clauses: validação de campos obrigatórios ---
         if (!nome || !email || !senha) {
-            return res.status(400).json({ erro: 'Todos os campos sao obrigatorios' });
+            return res.status(400).json({ erro: 'Todos os campos são obrigatórios' });
         }
 
         // --- Validação de política de senha ---
         if (senha.length < 6) {
-            return res.status(400).json({ erro: 'Senha deve ter no minimo 6 caracteres' });
+            return res.status(400).json({ erro: 'Senha deve ter no mínimo 6 caracteres' });
         }
 
         // Verifica presença de pelo menos uma letra maiúscula (regex: [A-Z])
         if (!/[A-Z]/.test(senha)) {
-            return res.status(400).json({ erro: 'Senha deve conter pelo menos uma letra maiuscula' });
+            return res.status(400).json({ erro: 'Senha deve conter pelo menos uma letra maiúscula' });
         }
 
         // Verifica presença de pelo menos um caractere especial
@@ -481,7 +481,7 @@ app.post('/api/auth/cadastro', async (req, res) => {
         }
 
         if (usuarioExistente) {
-            return res.status(400).json({ erro: 'Email ja cadastrado' });
+            return res.status(400).json({ erro: 'Email já cadastrado' });
         }
 
         // --- Geração do hash da senha ---
@@ -508,12 +508,12 @@ app.post('/api/auth/cadastro', async (req, res) => {
 
         // Retorna dados do usuário criado (sem a senha hash por segurança)
         res.status(201).json({
-            mensagem: 'Usuario cadastrado com sucesso',
+            mensagem: 'Usuário cadastrado com sucesso',
             token,
             usuario: { id: data.id, nome: data.nome, email: data.email }
         });
     } catch (error) {
-        return sendInternalError(res, 'Erro ao cadastrar usuario', error);
+        return sendInternalError(res, 'Erro ao cadastrar usuário', error);
     }
 });
 
@@ -545,7 +545,7 @@ app.post('/api/auth/login', async (req, res) => {
         const { senha } = req.body;
 
         if (!email || !senha) {
-            return res.status(400).json({ erro: 'Email e senha sao obrigatorios' });
+            return res.status(400).json({ erro: 'Email e senha são obrigatórios' });
         }
 
         // Busca o usuário pelo email (select('*') inclui senha_hash para comparação)
@@ -557,7 +557,7 @@ app.post('/api/auth/login', async (req, res) => {
 
         // Mensagem genérica para prevenir enumeração de usuários
         if (error || !usuario) {
-            return res.status(401).json({ erro: 'Credenciais invalidas' });
+            return res.status(401).json({ erro: 'Credenciais inválidas' });
         }
 
         // bcrypt.compare() compara a senha em texto plano com o hash armazenado
@@ -565,7 +565,7 @@ app.post('/api/auth/login', async (req, res) => {
         const senhaValida = await bcrypt.compare(senha, usuario.senha_hash);
 
         if (!senhaValida) {
-            return res.status(401).json({ erro: 'Credenciais invalidas' });
+            return res.status(401).json({ erro: 'Credenciais inválidas' });
         }
 
         // Gera o JWT com payload contendo id e email do usuário
@@ -612,7 +612,7 @@ app.get('/api/me', authMiddleware, async (req, res) => {
             .single();
 
         if (error || !usuario) {
-            return res.status(404).json({ erro: 'Usuario nao encontrado' });
+            return res.status(404).json({ erro: 'Usuário não encontrado' });
         }
 
         res.json({ usuario });
@@ -638,7 +638,7 @@ app.patch('/api/me', authMiddleware, async (req, res) => {
         const nome = sanitize(req.body.nome);
 
         if (!nome) {
-            return res.status(400).json({ erro: 'Nome e obrigatorio' });
+            return res.status(400).json({ erro: 'Nome é obrigatório' });
         }
 
         const { data, error } = await supabase
@@ -721,7 +721,7 @@ app.get('/api/vicios', authMiddleware, async (req, res) => {
 
         res.json({ vicios: viciosComEstatisticas });
     } catch (error) {
-        return sendInternalError(res, 'Erro ao buscar vicios', error);
+        return sendInternalError(res, 'Erro ao buscar vícios', error);
     }
 });
 
@@ -744,7 +744,7 @@ app.post('/api/vicios', authMiddleware, async (req, res) => {
         const { data_inicio, valor_economizado_por_dia } = req.body;
 
         if (!nome_vicio || !data_inicio) {
-            return res.status(400).json({ erro: 'Nome do vicio e data de inicio sao obrigatorios' });
+            return res.status(400).json({ erro: 'Nome do vício e data de início são obrigatórios' });
         }
 
         const { data, error } = await supabase
@@ -761,11 +761,11 @@ app.post('/api/vicios', authMiddleware, async (req, res) => {
         if (error) throw error;
 
         res.status(201).json({
-            mensagem: 'Vicio registrado com sucesso',
+            mensagem: 'Vício registrado com sucesso',
             vicio: data
         });
     } catch (error) {
-        return sendInternalError(res, 'Erro ao registrar vicio', error);
+        return sendInternalError(res, 'Erro ao registrar vício', error);
     }
 });
 
@@ -793,7 +793,7 @@ app.get('/api/vicios/:id', authMiddleware, async (req, res) => {
             .single();
 
         if (error || !vicio) {
-            return res.status(404).json({ erro: 'Vicio nao encontrado' });
+            return res.status(404).json({ erro: 'Vício não encontrado' });
         }
 
         const stats = calculateAddictionStats(vicio);
@@ -808,7 +808,7 @@ app.get('/api/vicios/:id', authMiddleware, async (req, res) => {
             }
         });
     } catch (error) {
-        return sendInternalError(res, 'Erro ao buscar vicio', error);
+        return sendInternalError(res, 'Erro ao buscar vício', error);
     }
 });
 
@@ -852,7 +852,7 @@ app.post('/api/vicios/:id/recaida', authMiddleware, async (req, res) => {
             .single();
 
         if (vicioError || !vicio) {
-            return res.status(404).json({ erro: 'Vicio nao encontrado' });
+            return res.status(404).json({ erro: 'Vício não encontrado' });
         }
 
         // Calcula dias de abstinência perdidos:
@@ -885,13 +885,13 @@ app.post('/api/vicios/:id/recaida', authMiddleware, async (req, res) => {
         }
 
         res.json({
-            mensagem: 'Recaida registrada.',
+            mensagem: 'Recaída registrada.',
             dias_abstinencia_anteriores: diasAbstinencia,
             recaida: recaidaRegistrada,
             vicio: vicioAtualizado
         });
     } catch (error) {
-        return sendInternalError(res, 'Erro ao registrar recaida', error);
+        return sendInternalError(res, 'Erro ao registrar recaída', error);
     }
 });
 
@@ -928,7 +928,7 @@ app.delete('/api/vicios/:id', authMiddleware, async (req, res) => {
             .single();
 
         if (vicioError || !vicio) {
-            return res.status(404).json({ erro: 'Vicio nao encontrado' });
+            return res.status(404).json({ erro: 'Vício não encontrado' });
         }
 
         // Cascade Delete manual: remove registros das tabelas dependentes
@@ -952,9 +952,9 @@ app.delete('/api/vicios/:id', authMiddleware, async (req, res) => {
 
         if (deleteError) throw deleteError;
 
-        res.json({ mensagem: 'Vicio excluido definitivamente com sucesso' });
+        res.json({ mensagem: 'Vício excluído definitivamente com sucesso' });
     } catch (error) {
-        return sendInternalError(res, 'Erro ao excluir vicio', error);
+        return sendInternalError(res, 'Erro ao excluir vício', error);
     }
 });
 
@@ -984,7 +984,7 @@ app.get('/api/recaidas', authMiddleware, async (req, res) => {
 
         res.json({ recaidas: data });
     } catch (error) {
-        return sendInternalError(res, 'Erro ao buscar historico de recaidas', error);
+        return sendInternalError(res, 'Erro ao buscar histórico de recaídas', error);
     }
 });
 
@@ -1025,7 +1025,7 @@ app.post('/api/registros', authMiddleware, async (req, res) => {
         const observacoes = sanitize(req.body.observacoes);
 
         if (!vicio_id) {
-            return res.status(400).json({ erro: 'ID do vicio e obrigatorio' });
+            return res.status(400).json({ erro: 'ID do vício é obrigatório' });
         }
 
         // Verificação de propriedade: previne IDOR (acesso a recurso de outro usuário)
@@ -1037,7 +1037,7 @@ app.post('/api/registros', authMiddleware, async (req, res) => {
             .single();
 
         if (!vicio) {
-            return res.status(403).json({ erro: 'Vicio nao encontrado ou nao pertence ao usuario' });
+            return res.status(403).json({ erro: 'Vício não encontrado ou não pertence ao usuário' });
         }
 
         const { data, error } = await supabase
@@ -1137,7 +1137,7 @@ app.get('/api/mensagens/diaria', authMiddleware, async (req, res) => {
         // injetar filtros PostgREST adicionais (ex.: ",ativa.eq.false").
         if (tipo_vicio !== undefined) {
             if (typeof tipo_vicio !== 'string' || !/^[\p{L}\p{N} _-]{1,60}$/u.test(tipo_vicio)) {
-                return res.status(400).json({ erro: 'Tipo de vicio invalido' });
+                return res.status(400).json({ erro: 'Tipo de vício inválido' });
             }
             query = query.in('tipo_vicio', [...new Set([tipo_vicio, 'geral'])]);
         }
@@ -1187,7 +1187,7 @@ app.post('/api/metas', authMiddleware, async (req, res) => {
         const iniciar_hoje = parseBoolean(req.body.iniciar_hoje);
 
         if (!descricao_meta) {
-            return res.status(400).json({ erro: 'Descricao da meta e obrigatoria' });
+            return res.status(400).json({ erro: 'Descrição da meta é obrigatória' });
         }
 
         let baseline = {
@@ -1209,7 +1209,7 @@ app.post('/api/metas', authMiddleware, async (req, res) => {
                 .single();
 
             if (vicioError || !ownedVicio) {
-                return res.status(404).json({ erro: 'Vicio nao encontrado' });
+                return res.status(404).json({ erro: 'Vício não encontrado' });
             }
             vicio = ownedVicio;
         }
@@ -1317,7 +1317,7 @@ app.patch('/api/metas/:id', authMiddleware, async (req, res) => {
             .single();
 
         if (metaError || !meta) {
-            return res.status(404).json({ erro: 'Meta nao encontrada' });
+            return res.status(404).json({ erro: 'Meta não encontrada' });
         }
 
         const { data, error } = await supabase
@@ -1357,7 +1357,7 @@ app.delete('/api/metas/:id', authMiddleware, async (req, res) => {
             .single();
 
         if (metaError || !meta) {
-            return res.status(404).json({ erro: 'Meta nao encontrada' });
+            return res.status(404).json({ erro: 'Meta não encontrada' });
         }
 
         const { error } = await supabase
@@ -1367,7 +1367,7 @@ app.delete('/api/metas/:id', authMiddleware, async (req, res) => {
 
         if (error) throw error;
 
-        res.json({ mensagem: 'Meta excluida com sucesso' });
+        res.json({ mensagem: 'Meta excluída com sucesso' });
     } catch (error) {
         return sendInternalError(res, 'Erro ao excluir meta', error);
     }
@@ -1477,7 +1477,7 @@ function calculateAddictionStats(addiction) {
  * @returns {Object} 200 - { status: string, timestamp: string }
  */
 app.get('/api/health', (req, res) => {
-    res.json({ status: 'API REVIVE esta funcionando!', timestamp: new Date().toISOString() });
+    res.json({ status: 'API REVIVE está funcionando!', timestamp: new Date().toISOString() });
 });
 
 /* =========================================================================

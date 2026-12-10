@@ -94,7 +94,7 @@ function calculateStats(addiction) {
 }
 
 function createMobileApi({ supabase, bcrypt, jwtSecret, recoveryEnabled = process.env.PASSWORD_RECOVERY_ENABLED === 'true', webSecureCookies = process.env.NODE_ENV === 'production', webAuthEnabled = process.env.WEB_AUTH_ENABLED === 'true', weeklySummaryClock }) {
-    if (!jwtSecret) throw new Error('JWT_SECRET e obrigatorio para a API mobile');
+    if (!jwtSecret) throw new Error('JWT_SECRET é obrigatório para a API mobile');
     const router = express.Router();
     router.use(privateHabitResponse);
     const webAuth = createWebAuthTransport({ secure: webSecureCookies });
@@ -114,13 +114,13 @@ function createMobileApi({ supabase, bcrypt, jwtSecret, recoveryEnabled = proces
 
     const authenticate = async (req, res, next) => {
         const [scheme, token] = (req.get('Authorization') || '').split(' ');
-        if (scheme !== 'Bearer' || !token) return apiError(res, 401, 'TOKEN_AUSENTE', 'Sessao nao fornecida.');
+        if (scheme !== 'Bearer' || !token) return apiError(res, 401, 'TOKEN_AUSENTE', 'Sessão não fornecida.');
         let decoded;
         try {
             decoded = jwt.verify(token, jwtSecret);
             if (!decoded.id || !decoded.sid || decoded.token_type !== 'access') throw new Error('invalid token type');
         } catch {
-            return apiError(res, 401, 'TOKEN_INVALIDO', 'Sessao expirada ou invalida.');
+            return apiError(res, 401, 'TOKEN_INVALIDO', 'Sessão expirada ou inválida.');
         }
         let result;
         try {
@@ -128,10 +128,10 @@ function createMobileApi({ supabase, bcrypt, jwtSecret, recoveryEnabled = proces
                 .eq('usuario_id', decoded.id).is('revoked_at', null).gt('expires_at', new Date().toISOString())
                 .maybeSingle();
         } catch {
-            return apiError(res, 503, 'SESSAO_INDISPONIVEL', 'Nao foi possivel validar a sessao.');
+            return apiError(res, 503, 'SESSAO_INDISPONIVEL', 'Não foi possível validar a sessão.');
         }
-        if (result.error) return apiError(res, 503, 'SESSAO_INDISPONIVEL', 'Nao foi possivel validar a sessao.');
-        if (!result.data) return apiError(res, 401, 'SESSAO_REVOGADA', 'Sessao encerrada. Entre novamente.');
+        if (result.error) return apiError(res, 503, 'SESSAO_INDISPONIVEL', 'Não foi possível validar a sessão.');
+        if (!result.data) return apiError(res, 401, 'SESSAO_REVOGADA', 'Sessão encerrada. Entre novamente.');
         req.usuarioId = decoded.id;
         req.sessionId = decoded.sid;
         return next();
@@ -190,10 +190,10 @@ function createMobileApi({ supabase, bcrypt, jwtSecret, recoveryEnabled = proces
 
     const validateCredentials = (nome, email, senha) => {
         const campos = {};
-        if (nome !== undefined && (!nome || nome.length > 120)) campos.nome = 'Informe um nome valido com ate 120 caracteres.';
-        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) campos.email = 'Informe um email valido.';
+        if (nome !== undefined && (!nome || nome.length > 120)) campos.nome = 'Informe um nome válido com até 120 caracteres.';
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) campos.email = 'Informe um email válido.';
         if (!senha || senha.length < 6 || !/[A-Z]/.test(senha) || !/[!@#$%^&*(),.?":{}|<>]/.test(senha)) {
-            campos.senha = 'Use ao menos 6 caracteres, uma maiuscula e um caractere especial.';
+            campos.senha = 'Use ao menos 6 caracteres, uma maiúscula e um caractere especial.';
         }
         return campos;
     };
@@ -208,7 +208,7 @@ function createMobileApi({ supabase, bcrypt, jwtSecret, recoveryEnabled = proces
 
             const { data: existing, error: lookupError } = await supabase.from('usuarios').select('id').eq('email', email).maybeSingle();
             if (lookupError) throw lookupError;
-            if (existing) return apiError(res, 409, 'EMAIL_EM_USO', 'Este email ja esta cadastrado.');
+            if (existing) return apiError(res, 409, 'EMAIL_EM_USO', 'Este email já está cadastrado.');
 
             const senhaHash = await bcrypt.hash(senha, 10);
             const { data: usuario, error } = await supabase
@@ -220,7 +220,7 @@ function createMobileApi({ supabase, bcrypt, jwtSecret, recoveryEnabled = proces
             return respondSession(res, session, 201);
         } catch (error) {
             console.error('session cadastro failed', { code: error?.code });
-            return apiError(res, res.locals.webAuth ? 503 : 500, 'ERRO_INTERNO', 'Nao foi possivel criar a conta.');
+            return apiError(res, res.locals.webAuth ? 503 : 500, 'ERRO_INTERNO', 'Não foi possível criar a conta.');
         }
     });
 
@@ -228,18 +228,18 @@ function createMobileApi({ supabase, bcrypt, jwtSecret, recoveryEnabled = proces
         try {
             const email = clean(req.body.email)?.toLowerCase();
             const senha = req.body.senha;
-            if (!email || !senha) return apiError(res, 422, 'DADOS_INVALIDOS', 'Email e senha sao obrigatorios.');
+            if (!email || !senha) return apiError(res, 422, 'DADOS_INVALIDOS', 'Email e senha são obrigatórios.');
             const { data: usuario, error } = await supabase.from('usuarios').select('*').eq('email', email).maybeSingle();
             if (error && res.locals.webAuth) throw error;
             if (error || !usuario || !(await bcrypt.compare(senha, usuario.senha_hash))) {
-                return apiError(res, 401, 'CREDENCIAIS_INVALIDAS', 'Email ou senha invalidos.');
+                return apiError(res, 401, 'CREDENCIAIS_INVALIDAS', 'Email ou senha inválidos.');
             }
             const session = await createSession(usuario, req, usuario.senha_hash);
-            if (!session) return apiError(res, 401, 'CREDENCIAIS_INVALIDAS', 'Email ou senha invalidos.');
+            if (!session) return apiError(res, 401, 'CREDENCIAIS_INVALIDAS', 'Email ou senha inválidos.');
             return respondSession(res, session);
         } catch (error) {
             console.error('session login failed', { code: error?.code });
-            return apiError(res, res.locals.webAuth ? 503 : 500, 'ERRO_INTERNO', 'Nao foi possivel entrar.');
+            return apiError(res, res.locals.webAuth ? 503 : 500, 'ERRO_INTERNO', 'Não foi possível entrar.');
         }
     });
 
@@ -247,7 +247,7 @@ function createMobileApi({ supabase, bcrypt, jwtSecret, recoveryEnabled = proces
         const refreshToken = res.locals.webAuth ? res.locals.webRefreshToken : clean(req.body.refresh_token);
         if (!refreshToken) {
             if (res.locals.webAuth) webAuth.clear(res);
-            return apiError(res, res.locals.webAuth ? 401 : 422, 'REFRESH_AUSENTE', res.locals.webAuth ? 'Sessão não fornecida.' : 'Refresh token obrigatorio.');
+            return apiError(res, res.locals.webAuth ? 401 : 422, 'REFRESH_AUSENTE', res.locals.webAuth ? 'Sessão não fornecida.' : 'Refresh token obrigatório.');
         }
         try {
             const hash = tokenHash(refreshToken);
@@ -263,7 +263,7 @@ function createMobileApi({ supabase, bcrypt, jwtSecret, recoveryEnabled = proces
             if (rotated?.status !== 'rotated') {
                 if (res.locals.webAuth) webAuth.clear(res);
                 const codes = { reused: 'REFRESH_REUTILIZADO', expired: 'REFRESH_EXPIRADO', invalid: 'REFRESH_INVALIDO' };
-                return apiError(res, 401, codes[rotated?.status] || 'REFRESH_INVALIDO', 'Sessao invalida ou encerrada.');
+                return apiError(res, 401, codes[rotated?.status] || 'REFRESH_INVALIDO', 'Sessão inválida ou encerrada.');
             }
             const usuario = { id: rotated.usuario_id, nome: rotated.nome, email: rotated.email, credential_version: rotated.credential_version };
             return respondSession(res, {
@@ -274,7 +274,7 @@ function createMobileApi({ supabase, bcrypt, jwtSecret, recoveryEnabled = proces
             });
         } catch (error) {
             console.error('session refresh failed', { code: error?.code });
-            return apiError(res, res.locals.webAuth ? 503 : 500, 'ERRO_INTERNO', 'Nao foi possivel renovar a sessao.');
+            return apiError(res, res.locals.webAuth ? 503 : 500, 'ERRO_INTERNO', 'Não foi possível renovar a sessão.');
         }
     });
 
@@ -300,14 +300,14 @@ function createMobileApi({ supabase, bcrypt, jwtSecret, recoveryEnabled = proces
             return res.status(204).send();
         } catch (error) {
             console.error('mobile logout failed', { code: error?.code, message: error?.message });
-            return apiError(res, 500, 'ERRO_INTERNO', 'Nao foi possivel encerrar a sessao.');
+            return apiError(res, 500, 'ERRO_INTERNO', 'Não foi possível encerrar a sessão.');
         }
     });
 
     const executeIdempotent = async (req, res, operation, payload, rpcFunction = 'execute_mobile_mutation') => {
         const key = clean(req.get('Idempotency-Key'));
         if (!key || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(key)) {
-            return apiError(res, 422, 'IDEMPOTENCY_KEY_INVALIDA', 'Idempotency-Key UUID e obrigatoria.');
+            return apiError(res, 422, 'IDEMPOTENCY_KEY_INVALIDA', 'Idempotency-Key UUID é obrigatória.');
         }
         const hashes = requestHashes(req);
         const { data, error } = await supabase.rpc(rpcFunction, {
@@ -389,7 +389,7 @@ function createMobileApi({ supabase, bcrypt, jwtSecret, recoveryEnabled = proces
             const failed = [userResult, addictionsResult, recordsResult, relapsesResult, goalsResult,
                 messagesResult, periodsResult, economyResult, awardsResult].find(result => result.error);
             if (failed) throw failed.error;
-            if (!userResult.data) return apiError(res, 404, 'USUARIO_NAO_ENCONTRADO', 'Usuario nao encontrado.');
+            if (!userResult.data) return apiError(res, 404, 'USUARIO_NAO_ENCONTRADO', 'Usuário não encontrado.');
             const messages = messagesResult.data || [];
             const periods = (periodsResult.data || []).map(({ vicios, ...period }) => period);
             const economySegments = (economyResult.data || []).map(({ vicios, ...segment }) => segment);
@@ -448,7 +448,7 @@ function createMobileApi({ supabase, bcrypt, jwtSecret, recoveryEnabled = proces
             });
         } catch (error) {
             console.error('mobile bootstrap failed', { code: error?.code });
-            return apiError(res, 500, 'ERRO_INTERNO', 'Nao foi possivel carregar seus dados.');
+            return apiError(res, 500, 'ERRO_INTERNO', 'Não foi possível carregar seus dados.');
         }
     });
 
@@ -460,7 +460,7 @@ function createMobileApi({ supabase, bcrypt, jwtSecret, recoveryEnabled = proces
             return res.status(204).send();
         } catch (error) {
             console.error('mobile account deletion failed', { code: error?.code, message: error?.message });
-            return apiError(res, 500, 'ERRO_INTERNO', 'Nao foi possivel excluir a conta.');
+            return apiError(res, 500, 'ERRO_INTERNO', 'Não foi possível excluir a conta.');
         }
     });
 
@@ -469,7 +469,7 @@ function createMobileApi({ supabase, bcrypt, jwtSecret, recoveryEnabled = proces
             const pushToken = clean(req.body.expo_push_token);
             const platform = clean(req.body.platform);
             if (!/^Expo(?:nent)?PushToken\[[^\]]+\]$/.test(pushToken || '') || !['android', 'ios'].includes(platform)) {
-                return apiError(res, 422, 'PUSH_TOKEN_INVALIDO', 'Token de dispositivo invalido.');
+                return apiError(res, 422, 'PUSH_TOKEN_INVALIDO', 'Token de dispositivo inválido.');
             }
             const now = new Date().toISOString();
             const { error } = await supabase.from('device_push_tokens').upsert([{
@@ -484,7 +484,7 @@ function createMobileApi({ supabase, bcrypt, jwtSecret, recoveryEnabled = proces
             return res.status(204).send();
         } catch (error) {
             console.error('mobile push token registration failed', { code: error?.code, message: error?.message });
-            return apiError(res, 500, 'ERRO_INTERNO', 'Nao foi possivel registrar o dispositivo.');
+            return apiError(res, 500, 'ERRO_INTERNO', 'Não foi possível registrar o dispositivo.');
         }
     });
 
@@ -500,7 +500,7 @@ function createMobileApi({ supabase, bcrypt, jwtSecret, recoveryEnabled = proces
             return res.status(204).send();
         } catch (error) {
             console.error('mobile push token removal failed', { code: error?.code, message: error?.message });
-            return apiError(res, 500, 'ERRO_INTERNO', 'Nao foi possivel remover o dispositivo.');
+            return apiError(res, 500, 'ERRO_INTERNO', 'Não foi possível remover o dispositivo.');
         }
     });
 
@@ -589,7 +589,7 @@ function createMobileApi({ supabase, bcrypt, jwtSecret, recoveryEnabled = proces
             return await executeIdempotent(req, res, 'record.create', payload);
         } catch (error) {
             console.error('mobile record failed', { code: error?.code, message: error?.message });
-            return apiError(res, 500, 'ERRO_INTERNO', 'Nao foi possivel criar o registro.');
+            return apiError(res, 500, 'ERRO_INTERNO', 'Não foi possível criar o registro.');
         }
     });
 
@@ -608,23 +608,23 @@ function createMobileApi({ supabase, bcrypt, jwtSecret, recoveryEnabled = proces
                 && input[key] !== null
                 && (typeof input[key] !== 'string' || input[key].trim().length > 1000));
             const fields = {};
-            if (unknown) fields.dados = 'Remova campos que nao fazem parte do contrato.';
-            if (!UUID_PATTERN.test(habitId || '')) fields.vicio_id = 'Informe um habito valido.';
+            if (unknown) fields.dados = 'Remova campos que não fazem parte do contrato.';
+            if (!UUID_PATTERN.test(habitId || '')) fields.vicio_id = 'Informe um hábito válido.';
             if (!Number.isFinite(parsedTime.getTime()) || !/(Z|[+-]\d{2}:\d{2})$/i.test(occurredAt)) {
                 fields.occurred_at = 'Informe data e hora ISO 8601 com fuso.';
             } else if (parsedTime.getTime() > Date.now() + 5 * 60_000) {
-                fields.occurred_at = 'O momento nao pode estar mais de cinco minutos no futuro.';
+                fields.occurred_at = 'O momento não pode estar mais de cinco minutos no futuro.';
             }
-            if (!isValidTimezone(timezone)) fields.timezone = 'Informe um fuso IANA valido.';
+            if (!isValidTimezone(timezone)) fields.timezone = 'Informe um fuso IANA válido.';
             if (!Number.isInteger(input.intensidade) || input.intensidade < 0 || input.intensidade > 10) {
-                fields.intensidade = 'Use um numero inteiro de 0 a 10.';
+                fields.intensidade = 'Use um número inteiro de 0 a 10.';
             }
             if (!Array.isArray(triggers) || triggers.length > 10
                 || triggers.some(code => typeof code !== 'string' || !/^[a-z][a-z0-9_]{0,39}$/.test(code))
                 || new Set(triggers).size !== triggers.length) {
-                fields.gatilhos = 'Informe ate dez codigos de gatilho, sem repeticoes.';
+                fields.gatilhos = 'Informe até dez códigos de gatilho, sem repetições.';
             }
-            if (invalidText) fields.texto = 'Cada campo livre pode conter ate 1000 caracteres.';
+            if (invalidText) fields.texto = 'Cada campo livre pode conter até 1000 caracteres.';
             if (Object.keys(fields).length) return apiError(res, 422, 'DADOS_INVALIDOS', 'Revise os campos informados.', fields);
 
             const payload = {
@@ -640,7 +640,7 @@ function createMobileApi({ supabase, bcrypt, jwtSecret, recoveryEnabled = proces
             return await executeIdempotent(req, res, 'urge.create', payload, 'execute_mobile_urge_mutation');
         } catch (error) {
             console.error('mobile urge event failed', { code: error?.code, message: error?.message });
-            return apiError(res, 500, 'ERRO_INTERNO', 'Nao foi possivel registrar a vontade.');
+            return apiError(res, 500, 'ERRO_INTERNO', 'Não foi possível registrar a vontade.');
         }
     });
 
@@ -658,14 +658,14 @@ function createMobileApi({ supabase, bcrypt, jwtSecret, recoveryEnabled = proces
         const endTime = isValidLocalDate(end) ? Date.parse(`${end}T00:00:00.000Z`) : NaN;
         const fields = {};
         if (Object.keys(query).some(key => !allowed.has(key))) fields.filtros = 'Remova filtros desconhecidos.';
-        if (!UUID_PATTERN.test(habitId)) fields.vicio_id = 'Informe um habito valido.';
-        if (!isValidLocalDate(start)) fields.inicio = 'Use uma data local YYYY-MM-DD valida.';
+        if (!UUID_PATTERN.test(habitId)) fields.vicio_id = 'Informe um hábito válido.';
+        if (!isValidLocalDate(start)) fields.inicio = 'Use uma data local YYYY-MM-DD válida.';
         if (!isValidLocalDate(end) || endTime < startTime || endTime - startTime > 3660 * MS_PER_DAY) {
-            fields.fim = 'Informe um intervalo local de ate dez anos.';
+            fields.fim = 'Informe um intervalo local de até dez anos.';
         }
-        if (!isValidTimezone(timezone)) fields.timezone = 'Informe um fuso IANA valido.';
+        if (!isValidTimezone(timezone)) fields.timezone = 'Informe um fuso IANA válido.';
         if (!Number.isInteger(limit) || limit < 1 || limit > 100) fields.limit = 'Use um limite de 1 a 100.';
-        if (query.cursor !== undefined && !cursor) fields.cursor = 'Cursor de pagina invalido.';
+        if (query.cursor !== undefined && !cursor) fields.cursor = 'Cursor de página inválido.';
         if (Object.keys(fields).length) return apiError(res, 422, 'DADOS_INVALIDOS', 'Revise os filtros informados.', fields);
 
         try {
@@ -681,7 +681,7 @@ function createMobileApi({ supabase, bcrypt, jwtSecret, recoveryEnabled = proces
             });
             if (error) throw error;
             const rows = Array.isArray(data) ? data : [];
-            if (!rows[0]?.habit_found) return apiError(res, 404, 'VICIO_NAO_ENCONTRADO', 'Vicio nao encontrado.');
+            if (!rows[0]?.habit_found) return apiError(res, 404, 'VICIO_NAO_ENCONTRADO', 'Vício não encontrado.');
             const hasMore = rows.length > limit;
             const events = rows.filter(row => row.id).slice(0, limit).map(({ habit_found, total_count, ...event }) => event);
             const last = events.at(-1);
@@ -700,7 +700,7 @@ function createMobileApi({ supabase, bcrypt, jwtSecret, recoveryEnabled = proces
             });
         } catch (error) {
             console.error('mobile urge events query failed', { code: error?.code, message: error?.message });
-            return apiError(res, 500, 'ERRO_INTERNO', 'Nao foi possivel consultar as vontades.');
+            return apiError(res, 500, 'ERRO_INTERNO', 'Não foi possível consultar as vontades.');
         }
     });
 
@@ -710,7 +710,7 @@ function createMobileApi({ supabase, bcrypt, jwtSecret, recoveryEnabled = proces
             return await executeIdempotent(req, res, 'relapse.create', payload);
         } catch (error) {
             console.error('mobile relapse failed', { code: error?.code, message: error?.message });
-            return apiError(res, 500, 'ERRO_INTERNO', 'Nao foi possivel registrar a recaida.');
+            return apiError(res, 500, 'ERRO_INTERNO', 'Não foi possível registrar a recaída.');
         }
     });
 
@@ -719,7 +719,7 @@ function createMobileApi({ supabase, bcrypt, jwtSecret, recoveryEnabled = proces
             return await executeIdempotent(req, res, 'goal.create', req.body);
         } catch (error) {
             console.error('mobile goal failed', { code: error?.code, message: error?.message });
-            return apiError(res, 500, 'ERRO_INTERNO', 'Nao foi possivel criar a meta.');
+            return apiError(res, 500, 'ERRO_INTERNO', 'Não foi possível criar a meta.');
         }
     });
 
@@ -728,7 +728,7 @@ function createMobileApi({ supabase, bcrypt, jwtSecret, recoveryEnabled = proces
             return await executeIdempotent(req, res, 'goal.complete', { ...req.body, goalId: req.params.id });
         } catch (error) {
             console.error('mobile goal update failed', { code: error?.code, message: error?.message });
-            return apiError(res, 500, 'ERRO_INTERNO', 'Nao foi possivel atualizar a meta.');
+            return apiError(res, 500, 'ERRO_INTERNO', 'Não foi possível atualizar a meta.');
         }
     });
 

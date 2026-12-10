@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { countMoods, describeMood, moodKey } from './moods';
+import { countMoods, describeMood, moodKey, panelMoods } from './moods';
 
 describe('moods', () => {
+  it('lists the five web moods with the same colors used by the calendar dots', () => {
+    expect(panelMoods).toHaveLength(5);
+    for (const mood of panelMoods) expect(describeMood(mood.key)?.color).toBe(mood.color);
+    expect(panelMoods.map(mood => mood.label)).toEqual(['Excelente', 'Bom', 'Neutro', 'Ruim', 'Péssimo']);
+  });
+
   it('recognizes the mobile vocabulary with its own label and color', () => {
     expect(describeMood('Confiante')).toEqual({ key: 'confiante', label: 'Confiante', color: '#10b981', known: true });
     expect(describeMood('Desanimado')?.color).toBe('#ef4444');

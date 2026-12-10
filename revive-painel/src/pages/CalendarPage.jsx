@@ -25,7 +25,7 @@ import { dateInZone, deviceTimezone } from '../utils/urge-time';
 import { useData } from '../contexts/DataContext';
 import PageHeader from '../components/ui/PageHeader';
 import { glassSurface, screenTransition } from '../utils/constants';
-import { describeMood } from '../utils/moods';
+import { describeMood, panelMoods } from '../utils/moods';
 import { localDayKey } from '../utils/progressMetrics';
 
 /**
@@ -120,7 +120,7 @@ export default function CalendarPage() {
       <UrgeHistory key={accountKey + ':' + selectedHabitId} accountKey={accountKey} habitId={selectedHabitId} period={{ inicio: `${year}-${String(month + 1).padStart(2, '0')}-01`, fim: `${year}-${String(month + 1).padStart(2, '0')}-${daysInMonth}` }} onEvents={receiveUrges} showEvents={false} />
       <div className={`${glassSurface} rounded-3xl p-6`}>
         <div className="grid grid-cols-7 gap-1 mb-2">
-          {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sab'].map(d => (
+          {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map(d => (
             <div key={d} className="text-center text-xs font-semibold text-muted py-2">{d}</div>
           ))}
         </div>
@@ -160,9 +160,11 @@ export default function CalendarPage() {
         {/* Legend */}
         <div className="flex flex-wrap gap-4 mt-4 pt-4 border-t border-white/10">
           <div className="text-xs text-app">Vontade · episódio descritivo</div>
-          <div className="flex items-center gap-2 text-xs text-muted">
-            <div className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> Bom humor
-          </div>
+          {panelMoods.map(mood => (
+            <div key={mood.key} className="flex items-center gap-2 text-xs text-muted">
+              <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: mood.color }} /> {mood.label}
+            </div>
+          ))}
           <div className="flex items-center gap-2 text-xs text-muted">
             <div className="w-2.5 h-2.5 rounded-full bg-rose-500" /> Recaída
           </div>

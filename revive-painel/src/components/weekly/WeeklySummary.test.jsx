@@ -47,7 +47,7 @@ it('shows offline date and pending queue separately from the consolidated six ep
     client.weeklySummary.mockResolvedValue({ summary, offline: true, stale: true });
     render(<WeeklySummary habits={habits} />);
     expect(await screen.findByText(/Último resumo consolidado/)).toHaveTextContent('Offline');
-    expect(screen.getByText(/1 pendência\(s\).*separadas/)).toBeInTheDocument();
+    expect(screen.getByText(/1 pendência.*separada/)).toBeInTheDocument();
     expect(screen.getByText(/Atualizado em/)).toHaveTextContent('23/10/2026');
     expect(screen.getByText(/confirmações posteriores/)).toBeInTheDocument();
     expect(screen.getByRole('table', { name: 'Indicadores e registros de origem' })).toHaveTextContent('Episódios de vontade6');

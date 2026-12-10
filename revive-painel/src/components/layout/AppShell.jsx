@@ -81,7 +81,7 @@ const AppShell = () => {
           <div className="revive-content">
             <aside role="status" className="surface-sand rounded-xl p-3 mb-4">
               {offline.localOnly ? 'Modo local: os dados podem estar incompletos.' : 'Cópia local e sincronização'}
-              {' · '}{offline.queue.length} pendência(s).{' '}
+              {' · '}{offline.queue.length} {offline.queue.length === 1 ? 'pendência' : 'pendências'}.{' '}
               <Link to="/sincronizacao" className="underline">Ver sincronização</Link>
               {offline.error && <p role="alert">{offline.error.message}</p>}
               {!token && <button className="underline ml-3" onClick={restoreSession}>Restaurar sessão</button>}

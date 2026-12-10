@@ -23,6 +23,10 @@ const catalog = {
   desanimado: { label: 'Desanimado', color: '#ef4444' },
 };
 
+// Humores sugeridos no painel, na ordem da legenda do calendario.
+export const panelMoods = ['excelente', 'bom', 'neutro', 'ruim', 'pessimo']
+  .map(key => ({ key, ...catalog[key] }));
+
 // Registros antigos gravados com UTF-8 lido como Latin-1 ("pÃ©ssimo").
 const legacyAliases = { 'pã©ssimo': 'pessimo' };
 

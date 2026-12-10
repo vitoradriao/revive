@@ -46,7 +46,7 @@ describe('ExportPanel', () => {
     expect(screen.getByLabelText(/Incluir metas sem data/)).not.toBeChecked();
     fireEvent.click(screen.getByText(/Preparar prévia/));
     await screen.findByLabelText('Prévia da exportação');
-    expect(screen.getByText(/1 pendência\(s\) local\(is\)/)).toBeInTheDocument();
+    expect(screen.getByText(/1 pendência local/)).toBeInTheDocument();
     fireEvent.click(screen.getByText(/Baixar CSV/));
     const csv = await new Response(blobs[0]).text();
     for (const sentinel of fx.sentinels) expect(csv).not.toContain(sentinel);

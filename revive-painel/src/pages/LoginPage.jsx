@@ -16,6 +16,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [formLogin, setFormLogin] = useState({ email: '', senha: '' });
   const [formCadastro, setFormCadastro] = useState({ nome: '', email: '', senha: '' });
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
 
   const handleLogin = async (event) => {
     event.preventDefault();
@@ -68,9 +69,9 @@ export default function LoginPage() {
 
           <div className="relative z-[1] grid gap-3">
             {[
-              { icon: TrendingUp, text: 'Acompanhe economia, dias limpos e metas em um so lugar' },
+              { icon: TrendingUp, text: 'Acompanhe economia, dias limpos e metas em um só lugar' },
               { icon: Clock, text: 'Registre humor, gatilhos e conquistas com poucos toques' },
-              { icon: Star, text: 'Veja calendario, conquistas e sua evolução' }
+              { icon: Star, text: 'Veja calendário, conquistas e sua evolução' }
             ].map((item) => {
               const Icon = item.icon;
               return (
@@ -124,19 +125,31 @@ export default function LoginPage() {
               <InputField
                 type="email"
                 required
+                autoComplete="email"
                 label="Email"
                 value={formLogin.email}
                 onChange={(event) => setFormLogin({ ...formLogin, email: event.target.value })}
                 placeholder="seu@email.com"
               />
-              <InputField
-                type="password"
-                required
-                label="Senha"
-                value={formLogin.senha}
-                onChange={(event) => setFormLogin({ ...formLogin, senha: event.target.value })}
-                placeholder="********"
-              />
+              <div className="space-y-2">
+                <InputField
+                  type={showLoginPassword ? 'text' : 'password'}
+                  required
+                  autoComplete="current-password"
+                  label="Senha"
+                  value={formLogin.senha}
+                  onChange={(event) => setFormLogin({ ...formLogin, senha: event.target.value })}
+                  placeholder="********"
+                />
+                <button
+                  type="button"
+                  aria-pressed={showLoginPassword}
+                  onClick={() => setShowLoginPassword(visible => !visible)}
+                  className="text-sm font-bold text-muted underline hover:text-app"
+                >
+                  {showLoginPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                </button>
+              </div>
               <Button type="submit" disabled={loading} variant="primary" size="lg" className="w-full">
                 {loading ? 'Entrando...' : 'Entrar e continuar'}
               </Button>
@@ -155,6 +168,7 @@ export default function LoginPage() {
               <InputField
                 type="email"
                 required
+                autoComplete="email"
                 label="Email"
                 value={formCadastro.email}
                 onChange={(event) => setFormCadastro({ ...formCadastro, email: event.target.value })}
@@ -166,7 +180,7 @@ export default function LoginPage() {
                 minLength={6}
                 autoComplete="new-password"
                 label="Senha"
-                hint="Use no minimo 6 caracteres, uma letra maiuscula e um caractere especial."
+                hint="Use no mínimo 6 caracteres, uma letra maiúscula e um caractere especial."
                 value={formCadastro.senha}
                 onChange={(event) => setFormCadastro({ ...formCadastro, senha: event.target.value })}
                 placeholder="Defina uma senha segura"
@@ -175,7 +189,7 @@ export default function LoginPage() {
                 {loading ? 'Criando...' : 'Criar conta'}
               </Button>
               <button type="button" onClick={() => setView('login')} className="w-full text-muted hover:text-app font-black">
-                Ja tenho uma conta
+                Já tenho uma conta
               </button>
             </form>
           )}
