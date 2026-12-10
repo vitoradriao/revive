@@ -7,7 +7,7 @@ import { deviceTimezone, dateInZone, validTimezone } from '@/domain/urge-time';
 import { displayDate, parseDate } from '@/domain/formats';
 import { AppButton, Card, Field, PageTitle, Screen, textStyles } from '@/ui/components';
 import { DateField } from '@/ui/date-field';
-import { Disclosure } from '@/ui/editorial';
+import { BackHeader, Disclosure } from '@/ui/editorial';
 
 export default function UrgeHistoryScreen() {
   const router = useRouter();
@@ -27,7 +27,7 @@ export default function UrgeHistoryScreen() {
     setError(''); setFilter({ habit: habit || data?.vicios[0]?.id || '', inicio, fim, timezone: timezone.trim() });
   };
   return <Screen>
-    <AppButton title="Voltar" variant="secondary" onPress={() => router.back()} />
+    <BackHeader section="Histórico de vontades" onBack={() => router.back()} />
     <PageTitle title="Histórico de vontades" subtitle="Registro descritivo. Uma vontade não é uma recaída." />
     <Card>
       <Text accessibilityRole="header" style={textStyles.heading}>Hábito</Text>

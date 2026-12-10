@@ -1,4 +1,5 @@
 import React from 'react';
+import { BackHeader } from '@/ui/editorial';
 import { Text } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -48,7 +49,7 @@ export default function RecordScreen() {
   const record = cached?.pending ? cached : query.data?.record || cached;
   const habit = data?.vicios.find(h => h.id === record?.vicio_id);
   return <Screen>
-    <AppButton title="Voltar" variant="secondary" onPress={() => router.back()} />
+    <BackHeader section="Registro do diário" onBack={() => router.back()} />
     <PageTitle title="Registro do diário" subtitle={`${habit?.nome_vicio || 'Hábito'}${habit?.ativo === false ? ' · arquivado' : ''}`} />
     {query.isLoading && !record ? <LoadingState /> : null}
     {query.data?.local ? <Text style={textStyles.muted}>Exibindo cópia local; consulte a versão remota ao reconectar.</Text> : null}

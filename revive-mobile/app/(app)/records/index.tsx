@@ -5,6 +5,7 @@ import { useBootstrap } from '@/features/bootstrap/use-bootstrap';
 import { useRecords } from '@/features/diary/use-records';
 import { AppButton, Card, LoadingState, PageTitle, Screen, textStyles } from '@/ui/components';
 import { DateField } from '@/ui/date-field';
+import { BackHeader } from '@/ui/editorial';
 import { displayDate, localDateKey, parseDate } from '@/domain/formats';
 import { RecordDetails } from '@/features/checkin/record-details';
 
@@ -25,7 +26,7 @@ export default function DiaryScreen() {
     setError(''); setFilter({ vicio_id: habit || undefined, inicio, fim });
   };
   return <Screen>
-    <AppButton title="Voltar" variant="secondary" onPress={() => router.back()} />
+    <BackHeader section="Diário" onBack={() => router.back()} />
     <PageTitle title="Diário" subtitle="Consulte e corrija seus registros completos." />
     <Card>
       <Text accessibilityRole="header" style={textStyles.heading}>Filtrar por hábito</Text>

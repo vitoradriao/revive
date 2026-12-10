@@ -4,7 +4,6 @@ import NetInfo from '@react-native-community/netinfo';
 import { useRouter } from 'expo-router';
 import { AppButton, Card, Field, textStyles } from '@/ui/components';
 import { DateField } from '@/ui/date-field';
-import { Disclosure } from '@/ui/editorial';
 import { displayDate, localDateKey, parseDate, parseMoney } from '@/domain/formats';
 import type { Addiction, UpdateAddictionInput } from '@/domain/types';
 import { toUserMessage } from '@/core/api/errors';
@@ -12,8 +11,7 @@ import { tokenStore } from '@/core/auth/token-store';
 import { reviveApi } from '@/core/api/repositories';
 import { updateHabit } from './manage-habit';
 
-// O rascunho fica aqui, fora do Disclosure, que desmonta o conteúdo ao recolher.
-export function HabitManagement({ habit, userId, children }: React.PropsWithChildren<{ habit: Addiction; userId: string }>) {
+export function HabitManagement({ habit, userId, children, visible = true }: React.PropsWithChildren<{ habit: Addiction; userId: string; visible?: boolean }>) {
   const router = useRouter();
   const [base, setBase] = useState(habit);
   const [name, setName] = useState(habit.nome_vicio);
@@ -67,7 +65,8 @@ export function HabitManagement({ habit, userId, children }: React.PropsWithChil
     } catch (caught) { setError(toUserMessage(caught)); }
     finally { inFlight.current = false; setBusy(false); }
   };
-  return <Disclosure title="Vontades e gerenciamento">
+  if (!visible) return null;
+  return <>
     {children}
     <Card>
       <Text style={textStyles.heading}>Gerenciar hábito</Text>
@@ -84,5 +83,5 @@ export function HabitManagement({ habit, userId, children }: React.PropsWithChil
       <AppButton title="Recarregar dados da edição" variant="secondary" disabled={busy || !online} onPress={() => void reload()} />
       <AppButton title="Resolver operações pendentes" variant="secondary" disabled={busy} onPress={() => router.push('/(app)/sync')} />
     </Card>
-  </Disclosure>;
+  </>;
 }

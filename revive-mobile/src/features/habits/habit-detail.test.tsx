@@ -120,6 +120,8 @@ it('keeps two records from the same day and requires confirmation before deletin
   const entries = screen.getAllByRole('button', { name: /Abrir registro de/ });
   await fireEvent.press(entries[0]!);
   expect(mockPush).toHaveBeenCalledWith({ pathname: '/(app)/records/[id]', params: { id: 'r1' } });
+  expect(screen.queryByRole('button', { name: 'Excluir hábito' })).toBeNull();
+  await fireEvent.press(screen.getByRole('tab', { name: 'Mais' }));
   await fireEvent.press(screen.getByRole('button', { name: 'Excluir hábito' }));
   expect(reviveApi.deleteAddiction).not.toHaveBeenCalled();
   await act(async () => { await confirmation().find(button => button.text === 'Excluir')!.onPress!(); });
