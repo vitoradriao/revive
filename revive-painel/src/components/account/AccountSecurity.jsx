@@ -11,9 +11,9 @@ export default function AccountSecurity() {
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   useEffect(() => {
     if (open) { dialog.current?.showModal?.(); dialog.current?.querySelector('[data-cancel-delete]')?.focus(); }
-    else { dialog.current?.close?.(); }
+    else if (dialog.current?.open) { dialog.current.close(); trigger.current?.focus(); }
   }, [open]);
-  const cancel = () => { if (sending.current) return; setOpen(false); setError(''); trigger.current?.focus(); };
+  const cancel = () => { if (sending.current) return; setOpen(false); setError(''); };
   const remove = async () => {
     if (sending.current) return;
     if (navigator.onLine === false) { setError('Sem conexão. A exclusão exige confirmação do servidor. Seus dados locais foram preservados.'); return; }
