@@ -7,6 +7,7 @@ import { deviceTimezone, dateInZone, validTimezone } from '@/domain/urge-time';
 import { displayDate, parseDate } from '@/domain/formats';
 import { AppButton, Card, Field, PageTitle, Screen, textStyles } from '@/ui/components';
 import { DateField } from '@/ui/date-field';
+import { Disclosure } from '@/ui/editorial';
 
 export default function UrgeHistoryScreen() {
   const router = useRouter();
@@ -33,9 +34,11 @@ export default function UrgeHistoryScreen() {
       {data?.vicios.map(item => <AppButton key={item.id} title={`${item.nome_vicio}${item.ativo === false ? ' · arquivado' : ''}`} variant="secondary" accessibilityState={{ selected: item.id === (habit || data.vicios[0]?.id) }} onPress={() => setHabit(item.id)} />)}
       <DateField label="Início" value={start} onChangeText={setStart} maxDate={dateInZone(new Date(), filter.timezone)} todayKey={dateInZone(new Date(), filter.timezone)} />
       <DateField label="Fim" value={end} onChangeText={setEnd} maxDate={dateInZone(new Date(), filter.timezone)} todayKey={dateInZone(new Date(), filter.timezone)} />
-      <Field label="Fuso da consulta" value={timezone} onChangeText={setTimezone} autoCapitalize="none" maxLength={100} hint="Datas do período usam este fuso IANA." />
-      <AppButton title="Usar fuso do aparelho" variant="secondary" onPress={() => setTimezone(deviceTimezone())} />
-      <AppButton title="Usar UTC" variant="secondary" onPress={() => setTimezone('UTC')} />
+      <Disclosure title="Fuso avançado">
+        <Field label="Fuso da consulta" value={timezone} onChangeText={setTimezone} autoCapitalize="none" maxLength={100} hint="Datas do período usam este fuso IANA." />
+        <AppButton title="Usar fuso do aparelho" variant="secondary" onPress={() => setTimezone(deviceTimezone())} />
+        <AppButton title="Usar UTC" variant="secondary" onPress={() => setTimezone('UTC')} />
+      </Disclosure>
       <AppButton title="Aplicar filtros" onPress={apply} />
       {error ? <Text accessibilityLiveRegion="polite" style={textStyles.body}>{error}</Text> : null}
     </Card>

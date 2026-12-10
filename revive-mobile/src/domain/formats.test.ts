@@ -1,5 +1,5 @@
 import { describe, test, expect } from '@jest/globals';
-import { dateFromKey, displayDate, formatMoneyInput, localDateKey, maskDate, parseDate, parseMoney } from './formats';
+import { dateFromKey, displayDate, formatMoneyInput, localDateKey, maskDate, maskTime, parseDate, parseMoney } from './formats';
 
 describe('Datas brasileiras', () => {
   test('formata digitação parcial, colagem ISO e exclusão', () => {
@@ -25,4 +25,8 @@ describe('Valores monetários', () => {
   test('não converte entradas inválidas em economia válida', () => {
     for (const invalid of ['', '-1', 'abc', '1,234', '1,2,3', 'Infinity', '1000000000']) expect(parseMoney(invalid)).toBeUndefined();
   });
+});
+
+test('mascara o horário como HH:mm', () => {
+  expect(['0', '09', '093', '0930', '09:30', '093012', ''].map(maskTime)).toEqual(['0', '09', '09:3', '09:30', '09:30', '09:30', '']);
 });

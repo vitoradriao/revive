@@ -84,10 +84,12 @@ export default function CalendarScreen() {
       <Text accessibilityRole="header" style={textStyles.heading}>Hábito</Text>
       <AppButton title="Todos os hábitos" variant="secondary" accessibilityState={{ selected: !habitId }} onPress={() => setHabitId('')} />
       {data?.vicios.map(habit => <AppButton key={habit.id} title={label(habit.id)} variant="secondary" accessibilityState={{ selected: habitId === habit.id }} onPress={() => setHabitId(habit.id)} />)}
-      <Field label="Fuso do calendário" value={zoneDraft} onChangeText={setZoneDraft} autoCapitalize="none" maxLength={100} error={zoneError} />
-      <AppButton title="Usar fuso do aparelho" variant="secondary" onPress={() => setZoneDraft(deviceTimezone())} />
-      <AppButton title="Usar UTC" variant="secondary" onPress={() => setZoneDraft('UTC')} />
-      <AppButton title="Aplicar fuso" onPress={applyZone} />
+      <Disclosure title="Fuso avançado">
+        <Field label="Fuso do calendário" value={zoneDraft} onChangeText={setZoneDraft} autoCapitalize="none" maxLength={100} error={zoneError} />
+        <AppButton title="Usar fuso do aparelho" variant="secondary" onPress={() => setZoneDraft(deviceTimezone())} />
+        <AppButton title="Usar UTC" variant="secondary" onPress={() => setZoneDraft('UTC')} />
+        <AppButton title="Aplicar fuso" onPress={applyZone} />
+      </Disclosure>
       <Text style={textStyles.muted}>Fuso escolhido: {timezone}. Check-ins usam a data civil salva. Vontades e recaídas usam o fuso escolhido.</Text>
     </Disclosure>
     <AppButton title="Consultar diário por período" variant="secondary" onPress={() => router.push('/(app)/records')} />

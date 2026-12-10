@@ -157,7 +157,7 @@ function CheckinForm({ userId, data, habitId }: { userId: string; data: Bootstra
       <MoodPicker value={humor} onChange={setHumor} disabled={saving} />
       <AppButton title={expanded ? 'Recolher reflexão opcional' : 'Adicionar reflexão (opcional)'} variant="secondary" disabled={saving} accessibilityState={{ expanded }} onPress={() => setExpanded(!expanded)} />
       {expanded ? <>
-        <Field label="Humor (texto livre)" maxLength={100} value={humor} editable={!saving} onChangeText={setHumor} placeholder="Ou descreva como está se sentindo" />
+        <Field label="Outro humor (opcional)" maxLength={100} value={humor} editable={!saving} onChangeText={setHumor} placeholder="Ou descreva como está se sentindo" />
         <Field label="Gatilhos (opcional)" maxLength={500} value={gatilhos} editable={!saving} onChangeText={setGatilhos} multiline />
         <Field label="Conquistas (opcional)" maxLength={500} value={conquistas} editable={!saving} onChangeText={setConquistas} multiline />
         <Field label="Observações (opcional)" maxLength={1000} value={observacoes} editable={!saving} onChangeText={setObservacoes} multiline />
