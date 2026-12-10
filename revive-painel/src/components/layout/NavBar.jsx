@@ -11,6 +11,7 @@ import {
   Moon,
   PieChart,
   Plus,
+  Sun,
   Target,
   Trophy,
   User
@@ -35,7 +36,7 @@ const NavBar = ({ variant = 'mobile' }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const { selectedAddiction } = useData();
-  const { openNewAddictionWizard, toggleTheme } = useUI();
+  const { theme, openNewAddictionWizard, toggleTheme } = useUI();
 
   const allItems = [...navItems];
   if (selectedAddiction) {
@@ -102,7 +103,7 @@ const NavBar = ({ variant = 'mobile' }) => {
             aria-label="Alternar tema"
             className="w-[52px] h-[52px] rounded-[18px] grid place-items-center border border-white/15 text-white/70 hover:text-white hover:bg-white/10 transition"
           >
-            <Moon className="w-5 h-5" />
+            {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
           </Motion.button>
         </div>
       </aside>

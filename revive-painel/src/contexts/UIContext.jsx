@@ -18,7 +18,7 @@
  * - `showAlert(type, message)` - Exibe alerta temporario
  * - `showToast(type, message)` - Adiciona toast a fila
  * - `removeToast(id)` - Remove toast manualmente
- * - `showConfirm(title, message, onConfirm)` - Abre modal de confirmacao
+ * - `showConfirm(title, message, onConfirm, confirmLabel)` - Abre modal de confirmacao
  * - `toggleTheme()` - Alterna entre tema claro e escuro
  * - `setLoading(bool)` - Controla o estado de loading global
  *
@@ -105,13 +105,15 @@ export function UIProvider({ children }) {
    *
    * @param {string} title - Titulo do modal de confirmacao
    * @param {string} message - Mensagem descritiva da acao
-   * @param {Function} onConfirm - Callback executado ao clicar em "Confirmar"
+   * @param {Function} onConfirm - Callback executado ao confirmar
+   * @param {string} [confirmLabel] - Texto do botao de confirmacao
    */
-  const showConfirm = useCallback((title, message, onConfirm) => {
+  const showConfirm = useCallback((title, message, onConfirm, confirmLabel = 'Confirmar') => {
     setConfirmModal({
       isOpen: true,
       title,
       message,
+      confirmLabel,
       onConfirm: () => {
         setConfirmModal({ isOpen: false });
         onConfirm();

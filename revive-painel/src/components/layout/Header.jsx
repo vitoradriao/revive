@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { motion as Motion } from 'framer-motion';
 import { LogOut, Moon, Plus, Sun, User } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
@@ -23,12 +24,12 @@ const Header = () => {
       </div>
 
       <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-        <button type="button" className="revive-pill max-w-[220px]" title={user?.nome || user?.email || 'Usuário'}>
+        <Link to="/perfil" className="revive-pill max-w-[220px]" title={user?.nome || user?.email || 'Usuário'}>
           <User className="w-4 h-4 shrink-0" />
           <span className="truncate">{user?.nome || user?.email || 'Usuário'}</span>
-        </button>
+        </Link>
 
-        <Button type="button" variant="primary" size="md" aria-label="Novo hábito" onClick={openNewAddictionWizard}>
+        <Button type="button" variant="primary" size="md" className="min-[1101px]:hidden" aria-label="Novo hábito" onClick={openNewAddictionWizard}>
           <Plus className="w-4 h-4" />
           <span className="hidden sm:inline">Novo hábito</span>
         </Button>
@@ -37,7 +38,7 @@ const Header = () => {
           {...navButtonMotion}
           type="button"
           onClick={toggleTheme}
-          className="revive-round-icon border border-[var(--line)]"
+          className="revive-round-icon border border-[var(--line)] min-[1101px]:hidden"
           title="Alternar tema"
           aria-label="Alternar tema"
         >

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { canRecoverUrge } from '../utils/urges';
+import Button from '../components/ui/Button';
 import { useOffline } from '../contexts/OfflineContext';
 const types = { 'record.create': 'Novo registro', 'record.update': 'Correção de registro', 'urge.create': 'Vontade', 'relapse.create': 'Recaída', 'goal.create': 'Nova meta', 'goal.complete': 'Conclusão de meta' };
 const fields = { data_registro: 'Data', humor: 'Humor', gatilhos: 'Gatilhos', conquistas: 'Conquistas', observacoes: 'Observações', intensidade: 'Intensidade', nota: 'Nota', acao_realizada: 'Ação realizada', resultado: 'Resultado', motivo: 'Motivo', resetarContador: 'Reiniciar contador', occurred_at: 'Momento registrado', timezone: 'Fuso', descricao_meta: 'Descrição da meta', dias_objetivo: 'Objetivo em dias', valor_objetivo: 'Objetivo em reais', data_inicio_meta: 'Início da meta' };
@@ -20,8 +21,8 @@ export default function SyncPage() {
     <p>As pendências ficam neste navegador e só são enviadas enquanto o Revive está aberto e a sessão está válida.</p>
     <p>Última cópia local: {snapshot ? new Date(snapshot.updatedAt).toLocaleString('pt-BR') : 'ainda não disponível'}. O histórico local pode estar incompleto.</p>
     {(error || message) && <p role="alert">{message || error.message || 'Não foi possível atualizar os dados locais.'}</p>}
-    {error?.code === 'STORAGE_VERSION_CHANGED' && <button className="border rounded p-3" onClick={() => window.location.reload()}>Reabrir página</button>}
-    <button className="btn-primary px-4 py-3" disabled={busy} onClick={() => action(async () => { const result = await client.sync(); if (result.error) throw result.error; await client.refresh(); })}>Sincronizar agora</button>
+    {error?.code === 'STORAGE_VERSION_CHANGED' && <Button onClick={() => window.location.reload()}>Reabrir página</Button>}
+    <Button variant="primary" disabled={busy} onClick={() => action(async () => { const result = await client.sync(); if (result.error) throw result.error; await client.refresh(); })}>Sincronizar agora</Button>
     <p role="status">{queue.length} {queue.length === 1 ? 'pendência' : 'pendências'}. {receipts.filter(item => item.kind === 'confirmed').length} recibo(s) confirmado(s).</p>
     {!queue.length && <p>Nenhuma operação aguardando envio.</p>}
     <ul className="space-y-4">{queue.map(item => <li className="border rounded-xl p-4 space-y-2" key={item.id}>
@@ -33,17 +34,17 @@ export default function SyncPage() {
       {canRecoverUrge(item) && <p>A recusa definitiva permanece igual nos retries. Após reativar o hábito, recuperar como rascunho preserva este conteúdo e a recusa anterior; revise e salve explicitamente um novo envio. Respostas incertas nunca usam essa recuperação.</p>}
       <details><summary>Consultar conteúdo local privado</summary><dl className="space-y-2 break-words">{Object.entries(fields).filter(([key]) => item.payload[key] !== undefined && item.payload[key] !== null && item.payload[key] !== '').map(([key, label]) => <div key={key}><dt className="font-bold">{label}</dt><dd className="whitespace-pre-wrap">{typeof item.payload[key] === 'boolean' ? item.payload[key] ? 'Sim' : 'Não' : String(item.payload[key])}</dd></div>)}</dl></details>
       <div className="flex flex-wrap gap-3">
-        <button className="btn-primary px-3 py-2" disabled={busy || item.status === 'sending'} onClick={() => action(() => client.retry(item.id))}>Tentar novamente</button>
-        {canRecoverUrge(item) && <button className="px-3 py-2 border rounded" disabled={busy} onClick={() => action(async () => {
+        <Button variant="primary" disabled={busy || item.status === 'sending'} onClick={() => action(() => client.retry(item.id))}>Tentar novamente</Button>
+        {canRecoverUrge(item) && <Button disabled={busy} onClick={() => action(async () => {
           const habitId = await client.urges('recover', [item.id], accountKey);
           navigate('/vicios/' + habitId);
-        })}>Recuperar vontade como rascunho</button>}
-        <button className="px-3 py-2 border rounded" disabled={busy || item.status === 'sending'} onClick={() => setDiscardId(item.id)}>Descartar pendência</button>
+        })}>Recuperar vontade como rascunho</Button>}
+        <Button disabled={busy || item.status === 'sending'} onClick={() => setDiscardId(item.id)}>Descartar pendência</Button>
       </div>
       {discardId === item.id && <div role="group" aria-label="Confirmar descarte" className="space-x-3">
         <p>Descartar impede novas tentativas. Se houve resposta perdida, o evento pode já existir no servidor. Consulte o histórico antes de criar outro.</p>
-        <button disabled={busy} onClick={() => action(async () => { await client.discard(item.id); setDiscardId(null); })}>Confirmar descarte</button>
-        <button disabled={busy} onClick={() => setDiscardId(null)}>Cancelar</button>
+        <Button variant="danger" disabled={busy} onClick={() => action(async () => { await client.discard(item.id); setDiscardId(null); })}>Confirmar descarte</Button>
+        <Button disabled={busy} onClick={() => setDiscardId(null)}>Cancelar</Button>
       </div>}
     </li>)}</ul>
   </section>;

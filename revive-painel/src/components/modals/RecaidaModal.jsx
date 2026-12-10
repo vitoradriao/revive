@@ -62,7 +62,7 @@ function RelapseForm({ onClose, vicio, onRefletir, onResetar, loading }) {
         {error && <p role="alert">{error}</p>}
         <div className="flex gap-3">
           <Button type="button" disabled={busy} onClick={onClose}>Cancelar</Button>
-          <Button type="submit" disabled={busy || loading || reset === '' || vicio.ativo === false}>{busy ? 'Salvando neste navegador…' : 'Salvar recaída'}</Button>
+          <Button type="submit" variant="primary" disabled={busy || loading || reset === '' || vicio.ativo === false}>{busy ? 'Salvando neste navegador…' : 'Salvar recaída'}</Button>
         </div>
       </form>
     </section>
