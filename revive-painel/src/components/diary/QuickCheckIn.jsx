@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Check } from 'lucide-react';
 import { useOffline } from '../../contexts/OfflineContext';
 import { createDiaryRecord, listDiaryRecords } from '../../services/registros.service';
 import { getLocalDateString } from '../../utils/goalProgress';
@@ -74,7 +75,7 @@ function CheckInForm({ habit, accountKey, full }) {
         <form onSubmit={save} className="space-y-4">
             <fieldset disabled={busy || loading || habit.ativo === false || (hasToday && another !== today)} className="space-y-4">
                 <div role="group" aria-label="Sugestões de humor" className="flex flex-wrap gap-2">
-                    {moodOptions.map(mood => <Button key={mood.value} type="button" variant={values.humor === mood.value ? 'accent' : 'secondary'} aria-pressed={values.humor === mood.value} onClick={() => setValues({ ...values, humor: mood.value })}>{mood.label}</Button>)}
+                    {moodOptions.map(mood => <Button key={mood.value} type="button" variant={values.humor === mood.value ? 'accent' : 'secondary'} className={values.humor === mood.value ? 'border-2 border-[var(--text)]' : ''} aria-pressed={values.humor === mood.value} onClick={() => setValues({ ...values, humor: mood.value })}>{values.humor === mood.value && <Check aria-hidden="true" size={16} />}{mood.label}</Button>)}
                 </div>
                 {expanded && <aside aria-label="Perguntas opcionais" className="space-y-2">
                     <p>Perguntas opcionais para refletir. Nada é preenchido ou salvo ao exibi-las.</p>

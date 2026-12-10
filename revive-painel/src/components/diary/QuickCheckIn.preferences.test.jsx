@@ -1,22 +1,28 @@
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import QuickCheckIn from './QuickCheckIn';
 const state = vi.hoisted(() => ({ offline: {} }));
 vi.mock('../../contexts/OfflineContext', () => ({ useOffline: () => state.offline }));
 vi.mock('../../services/registros.service', () => ({ listDiaryRecords: vi.fn(async () => ({ records: [] })), createDiaryRecord: vi.fn() }));
 afterEach(cleanup);
-it('destaca somente o humor selecionado', () => {
+it('destaca somente o humor selecionado e move o ícone na troca', async () => {
     state.offline = { accountKey: 'a:epoch', loading: false, preferences: {} };
     const habits = [{ id: 'a', nome_vicio: 'Primeiro' }];
     render(<MemoryRouter><QuickCheckIn habits={habits} /></MemoryRouter>);
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Bom' })).toBeEnabled());
     fireEvent.click(screen.getByRole('button', { name: 'Bom' }));
     const buttons = screen.getByRole('group', { name: 'Sugestões de humor' }).querySelectorAll('button');
     expect(screen.getByRole('button', { name: 'Bom' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: 'Bom' })).toHaveClass('btn-accent');
     expect([...buttons].filter(button => button.getAttribute('aria-pressed') === 'true')).toHaveLength(1);
     expect([...buttons].filter(button => button.getAttribute('aria-pressed') === 'false').every(button => button.classList.contains('btn-secondary'))).toBe(true);
+    expect(screen.getByRole('button', { name: 'Bom' }).querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    const other = [...buttons].find(button => button.textContent !== 'Bom');
+    fireEvent.click(other);
+    expect([...buttons].filter(button => button.getAttribute('aria-pressed') === 'true')).toEqual([other]);
+    expect([...buttons].filter(button => button.querySelector('svg'))).toEqual([other]);
 });
 it('aplica principal como default e preserva seleção manual quando outra sessão muda ou arquiva principal', () => {
     state.offline = { accountKey: 'a:epoch', loading: true, preferences: { primary_habit_id: 'b' } };
