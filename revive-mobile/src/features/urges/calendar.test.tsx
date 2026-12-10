@@ -22,6 +22,7 @@ it('distinguishes three textual types and applies habit, archived history and zo
   await fireEvent.press(screen.getByRole('button',{name:'Antigo · arquivado'}));
   expect(screen.queryByText('Vontade registrada de Sintetico')).toBeNull();
   expect(screen.getByText('Vontade registrada de Antigo')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button',{name:'Fuso avançado'}));
   await fireEvent.press(screen.getByText('Usar UTC'));
   await fireEvent.press(screen.getByText('Aplicar fuso'));
   expect(UrgeList).toHaveBeenLastCalledWith(expect.objectContaining({habit:expect.objectContaining({id:'archived'}),inicio:dateInZone(new Date(),Intl.DateTimeFormat().resolvedOptions().timeZone),timezone:'UTC'}),undefined);

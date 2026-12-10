@@ -14,6 +14,7 @@ import { BackHeader, EditorialTitle, editorialStyles } from '@/ui/editorial';
 import { Illustration } from '@/ui/illustration';
 import { colors } from '@/ui/theme';
 import { DateField } from '@/ui/date-field';
+import { useDiscardGuard } from '@/ui/use-discard-guard';
 import { displayDate, localDateKey, parseDate, parseMoney, formatMoneyInput } from '@/domain/formats';
 
 const schema = z.object({
@@ -27,12 +28,14 @@ export default function NewHabitScreen() {
   const router = useRouter();
   const { user } = useSession();
   const [error, setError] = useState('');
-  const { control, handleSubmit, setFocus, formState: { errors, isSubmitting } } = useForm<Form>({ resolver: zodResolver(schema), defaultValues: { name: '', startDate: displayDate(localDateKey()), dailyValue: '' } });
+  const { control, handleSubmit, setFocus, formState: { errors, isSubmitting, isDirty } } = useForm<Form>({ resolver: zodResolver(schema), defaultValues: { name: '', startDate: displayDate(localDateKey()), dailyValue: '' } });
+  const allowLeave = useDiscardGuard(isDirty);
   const submit = handleSubmit(async (values) => {
     try {
       setError('');
       await reviveApi.createAddiction({ nome_vicio: values.name, data_inicio: parseDate(values.startDate)!, valor_economizado_por_dia: parseMoney(values.dailyValue) ?? 0 });
       if (user) await queryClient.invalidateQueries({ queryKey: bootstrapKey(user.id) });
+      allowLeave();
       router.back();
     } catch (caught) { setError(toUserMessage(caught)); }
   });

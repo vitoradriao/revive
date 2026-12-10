@@ -12,6 +12,7 @@ const mockPush = jest.fn();
 let mockGeneration = 1;
 let mockNotifyCache: (() => void) | undefined;
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
+jest.mock('expo-router/react-navigation', () => ({ useNavigation: () => ({ dispatch: jest.fn() }), usePreventRemove: jest.fn() }));
 jest.mock('@/features/mutations/use-revive-mutations', () => ({ useReviveMutations: () => ({ createUrgeEventWithReceipt: mockSave }) }));
 jest.mock('@/features/auth/session-context', () => ({ useSession: () => ({ user: { id: 'a' } }) }));
 jest.mock('@/core/storage/database', () => ({ getPendingMutations: jest.fn(), getUrgeReceipt: jest.fn() }));
@@ -41,12 +42,13 @@ it('saves intensity zero without a long diary, leaves descriptions optional and 
 });
 it('allows accessible numeric entry, editing triggers before save and a validated past moment', async () => {
   await render(<UrgeForm habit={habit} />);
-  await fireEvent.changeText(screen.getByLabelText('Intensidade (0 a 10)'),'10');
+  await fireEvent.press(screen.getByLabelText('Intensidade 10 de 10'));
   await fireEvent.press(screen.getByLabelText('Estresse'));
   await fireEvent.press(screen.getByLabelText('Rotina'));
   await fireEvent.press(screen.getByLabelText('Rotina'));
   await fireEvent.changeText(screen.getByLabelText('Data do episódio'),'12102026');
-  await fireEvent.changeText(screen.getByLabelText('Horário (HH:mm)'),'22:45');
+  await fireEvent.changeText(screen.getByLabelText('Horário (HH:mm)'),'2245');
+  expect(screen.getByLabelText('Horário (HH:mm)').props.value).toBe('22:45');
   await fireEvent.changeText(screen.getByLabelText('Nota (opcional)'),'Relato');
   await fireEvent.press(screen.getByText('Salvar vontade'));
   await waitFor(() => expect(mockSave).toHaveBeenCalledWith(expect.objectContaining({intensidade:10,gatilhos:['estresse'],occurred_at:'2026-10-13T01:45:00.000Z',nota:'Relato'})));
@@ -74,10 +76,7 @@ it('rejects missing/invalid intensity and future civil time without sending', as
   await render(<UrgeForm habit={habit} />);
   await fireEvent.press(screen.getByText('Salvar vontade'));
   expect(mockSave).not.toHaveBeenCalled();
-  await fireEvent.changeText(screen.getByLabelText('Intensidade (0 a 10)'),'11');
-  await fireEvent.press(screen.getByText('Salvar vontade'));
-  expect(mockSave).not.toHaveBeenCalled();
-  await fireEvent.changeText(screen.getByLabelText('Intensidade (0 a 10)'),'4');
+  await fireEvent.press(screen.getByLabelText('Intensidade 4 de 10'));
   await fireEvent.changeText(screen.getByLabelText('Data do episódio'),'13102099');
   await fireEvent.press(screen.getByText('Salvar vontade'));
   expect(mockSave).not.toHaveBeenCalled();

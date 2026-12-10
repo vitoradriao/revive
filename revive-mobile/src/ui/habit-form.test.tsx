@@ -5,6 +5,7 @@ import NewHabitScreen from '../../app/(app)/habits/new';
 import { reviveApi } from '@/core/api/repositories';
 
 jest.mock('expo-router', () => ({ useRouter: () => ({ back: jest.fn() }) }));
+jest.mock('expo-router/react-navigation', () => ({ useNavigation: () => ({ dispatch: jest.fn() }), usePreventRemove: jest.fn() }));
 jest.mock('@/core/api/repositories', () => ({ reviveApi: { createAddiction: jest.fn(async () => ({})) } }));
 jest.mock('@/core/query/client', () => ({ queryClient: { invalidateQueries: jest.fn(async () => undefined) } }));
 jest.mock('@/features/auth/session-context', () => ({ useSession: () => ({ user: { id: 'test-user' } }) }));

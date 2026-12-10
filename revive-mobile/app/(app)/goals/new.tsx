@@ -11,6 +11,7 @@ import { AppButton, DataUnavailable, Field, LoadingState, Screen, textStyles } f
 import { BackHeader, EditorialTitle } from '@/ui/editorial';
 import { localDateKey, parseMoney, formatMoneyInput } from '@/domain/formats';
 import { colors, radius, spacing } from '@/ui/theme';
+import { useDiscardGuard } from '@/ui/use-discard-guard';
 
 const schema = z.object({
   description: z.string().trim().min(2, 'Descreva a meta.'),
@@ -29,13 +30,15 @@ export default function NewGoalScreen() {
   const [chosenHabit, setHabitId] = useState('');
   const habitId = habits.find(habit => habit.id === chosenHabit)?.id || habits[0]?.id || '';
   const [error, setError] = useState('');
-  const { control, handleSubmit, setValue, formState: { errors, isSubmitting } } = useForm<Form>({ resolver: zodResolver(schema), defaultValues: { description: '', days: '', value: '', startToday: true } });
+  const { control, handleSubmit, setValue, formState: { errors, isSubmitting, isDirty } } = useForm<Form>({ resolver: zodResolver(schema), defaultValues: { description: '', days: '', value: '', startToday: true } });
   const startToday = useWatch({ control, name: 'startToday' });
+  const allowLeave = useDiscardGuard(isDirty);
   const submit = handleSubmit(async (values) => {
     if (!habitId) return setError('Selecione um hábito.');
     try {
       setError('');
       await createGoal({ vicio_id: habitId, descricao_meta: values.description, dias_objetivo: values.days ? Number(values.days) : undefined, valor_objetivo: values.value ? parseMoney(values.value) : undefined, iniciar_hoje: values.startToday, data_inicio_meta: values.startToday ? localDateKey() : null });
+      allowLeave();
       router.back();
     } catch (caught) { setError(toUserMessage(caught)); }
   });

@@ -8,6 +8,7 @@ import { localDateKey } from '@/domain/formats';
 const mockBack = jest.fn();
 const mockCreate = jest.fn<ReturnType<typeof useReviveMutations>['createGoal']>();
 jest.mock('expo-router', () => ({ useRouter: () => ({ back: mockBack, push: jest.fn() }) }));
+jest.mock('expo-router/react-navigation', () => ({ useNavigation: () => ({ dispatch: jest.fn() }), usePreventRemove: jest.fn() }));
 jest.mock('@/features/bootstrap/use-bootstrap', () => ({ useBootstrap: () => ({ data: { vicios: [{ id: 'h', nome_vicio: 'Ativo' }, { id: 'archived', nome_vicio: 'Arquivado', ativo: false }] } }) }));
 jest.mock('@/features/mutations/use-revive-mutations', () => ({ useReviveMutations: () => ({ createGoal: mockCreate }) }));
 jest.mock('react-native-safe-area-context', () => { const { View } = jest.requireActual<typeof import('react-native')>('react-native'); return { SafeAreaView: View }; });

@@ -8,12 +8,13 @@ import { tokenStore } from '@/core/auth/token-store';
 import { useSession } from '@/features/auth/session-context';
 import { useReviveMutations, type MutationReceipt } from '@/features/mutations/use-revive-mutations';
 import type { Addiction } from '@/domain/types';
-import { displayDate, parseDate } from '@/domain/formats';
+import { displayDate, maskTime, parseDate } from '@/domain/formats';
 import { civilTimeToInstant, dateTimeInZone, deviceTimezone } from '@/domain/urge-time';
 import { URGE_TRIGGER_CATALOG } from '@/domain/urge-triggers';
 import { AppButton, Card, Field, textStyles } from '@/ui/components';
 import { DateField } from '@/ui/date-field';
 import { colors, radius, spacing } from '@/ui/theme';
+import { useDiscardGuard } from '@/ui/use-discard-guard';
 import { urgeSchema } from './urge-schema';
 
 const momentNow = () => {
@@ -37,6 +38,7 @@ export function UrgeForm({ habit }: { habit: Addiction }) {
   const [receipt, setReceipt] = useState<(MutationReceipt & { removed?: boolean }) | null>(null);
   const inFlight = useRef(false);
   const disabled = busy || Boolean(receipt) || habit.ativo === false;
+  useDiscardGuard(!receipt && (Boolean(intensity || note || action || result) || triggers.length > 0 || date !== displayDate(initial.date) || time !== initial.time));
   useEffect(() => {
     if (!user || !receipt || receipt.status === 'synced') return;
     let active = true;
@@ -84,11 +86,10 @@ export function UrgeForm({ habit }: { habit: Addiction }) {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
         {Array.from({ length: 11 }, (_, value) => <Pressable key={value} accessibilityRole="radio" accessibilityLabel={`Intensidade ${value} de 10`} accessibilityState={{ checked: intensity === String(value), disabled }} disabled={disabled} onPress={() => setIntensity(String(value))} style={{ minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm, borderWidth: 1, borderColor: intensity === String(value) ? colors.primary : colors.border, backgroundColor: colors.surface }}><Text style={textStyles.body}>{value}</Text></Pressable>)}
       </View>
-      <Field label="Intensidade (0 a 10)" hint="Também é possível digitar um número inteiro." value={intensity} onChangeText={setIntensity} keyboardType="number-pad" maxLength={2} editable={!disabled} />
       <Text accessibilityRole="header" style={textStyles.heading}>Gatilhos (opcional)</Text>
       {URGE_TRIGGER_CATALOG.map(trigger => <Pressable key={trigger.code} accessibilityRole="checkbox" accessibilityLabel={trigger.label} accessibilityState={{ checked: triggers.includes(trigger.code), disabled }} disabled={disabled} onPress={() => setTriggers(current => current.includes(trigger.code) ? current.filter(code => code !== trigger.code) : [...current, trigger.code])} style={{ minHeight: 48, justifyContent: 'center' }}><Text style={textStyles.body}>{triggers.includes(trigger.code) ? 'Selecionado: ' : ''}{trigger.label}</Text></Pressable>)}
       <DateField label="Data do episódio" value={date} onChangeText={setDate} editable={!disabled} maxDate={dateTimeInZone(new Date(), initial.timezone).date} todayKey={dateTimeInZone(new Date(), initial.timezone).date} />
-      <Field label="Horário (HH:mm)" value={time} onChangeText={setTime} maxLength={5} keyboardType="numbers-and-punctuation" editable={!disabled} />
+      <Field label="Horário (HH:mm)" value={time} onChangeText={text => setTime(maskTime(text))} maxLength={5} keyboardType="number-pad" editable={!disabled} />
       <Text style={textStyles.muted}>Fuso deste registro: {initial.timezone}. O momento inicial é agora; ajuste para relatar um episódio passado.</Text>
       <Field label="Nota (opcional)" value={note} onChangeText={setNote} multiline maxLength={1000} editable={!disabled} />
       <Field label="Ação realizada (opcional)" hint="Relate o que aconteceu, se desejar." value={action} onChangeText={setAction} multiline maxLength={1000} editable={!disabled} />

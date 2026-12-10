@@ -12,6 +12,11 @@ export function maskDate(value: string) {
   return [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4)].filter(Boolean).join('/');
 }
 
+export function maskTime(value: string) {
+  const digits = value.replace(/\D/g, '').slice(0, 4);
+  return [digits.slice(0, 2), digits.slice(2)].filter(Boolean).join(':');
+}
+
 export function parseDate(value: string): string | undefined {
   const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
   if (!match) return undefined;
