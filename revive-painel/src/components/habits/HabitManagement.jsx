@@ -147,7 +147,7 @@ export default function HabitManagement({ habit, accountKey, reasonOnly = false,
                 </>}
             </div>}
             <div className="flex flex-wrap gap-3">
-                <Button type="submit" disabled={disabled || reviewing}>{reasonOnly ? 'Salvar motivo' : 'Salvar alterações'}</Button>
+                <Button type="submit" variant="primary" disabled={disabled || reviewing}>{reasonOnly ? 'Salvar motivo' : 'Salvar alterações'}</Button>
                 {!reasonOnly && <Button ref={archiveButton} type="button" disabled={disabled || reviewing} onClick={() => setConfirmOpen(true)}>{draft.base.ativo === false ? 'Reativar hábito' : 'Arquivar hábito'}</Button>}
                 <Button type="button" disabled={busy || saving || localOnly} onClick={() => void run(null)}>Consultar estado remoto</Button>
                 <Link to="/sincronizacao">Resolver operações pendentes</Link>
@@ -164,7 +164,7 @@ export default function HabitManagement({ habit, accountKey, reasonOnly = false,
             <p id="habit-confirm-description">Histórico, conquistas e metas serão preservados. Arquivar não registra recaída nem reinicia a sequência. Após reativar, use Sincronização para tentar novamente os eventos recusados.</p>
             <div className="flex gap-3 mt-4">
                 <Button type="button" onClick={() => setConfirmOpen(false)}>Cancelar</Button>
-                <Button type="button" onClick={() => void run({ revision: draft.base.revision, ativo: draft.base.ativo === false })}>{draft.base.ativo === false ? 'Confirmar reativação' : 'Confirmar arquivamento'}</Button>
+                <Button type="button" variant="primary" onClick={() => void run({ revision: draft.base.revision, ativo: draft.base.ativo === false })}>{draft.base.ativo === false ? 'Confirmar reativação' : 'Confirmar arquivamento'}</Button>
             </div>
         </dialog>
     </section>;

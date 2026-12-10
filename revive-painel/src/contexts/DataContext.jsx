@@ -383,7 +383,8 @@ export function DataProvider({ children }) {
         await viciosService.deleteConfirmedHabit(offlineClient, accountKey, addiction.id);
         if (offlineClient.getSnapshot().accountKey !== accountKey) return;
         showToast('success', 'Exclusão do hábito confirmada.');
-      }, 'Não foi possível excluir o hábito. Verifique a conexão e resolva as pendências em Sincronização.')
+      }, 'Não foi possível excluir o hábito. Verifique a conexão e resolva as pendências em Sincronização.'),
+      'Excluir'
     );
   }, [offlineClient, accountKey, showToast, showConfirm, withLoading]);
 

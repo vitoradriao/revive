@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 import { glassSurface } from '../../utils/constants';
 
-const ConfirmModal = ({ isOpen, onClose, onConfirm, title, message }) => {
+const ConfirmModal = ({ isOpen, onClose, onConfirm, title, message, confirmLabel }) => {
   const dialog = useRef(null), cancel = useRef(null);
   useEffect(() => {
     if (!isOpen) return;
@@ -26,7 +26,7 @@ const ConfirmModal = ({ isOpen, onClose, onConfirm, title, message }) => {
     <p id="confirmation-message" className="text-muted mb-6 leading-relaxed">{message}</p>
     <div className="flex gap-3 justify-end">
       <button ref={cancel} type="button" onClick={onClose} className="btn-secondary px-4 py-2">Cancelar</button>
-      <button type="button" onClick={onConfirm} className="btn-danger px-4 py-2">Confirmar</button>
+      <button type="button" onClick={onConfirm} className="btn-danger px-4 py-2">{confirmLabel}</button>
     </div>
   </dialog>;
 };
