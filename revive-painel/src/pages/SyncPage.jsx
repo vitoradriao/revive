@@ -22,7 +22,7 @@ export default function SyncPage() {
     {(error || message) && <p role="alert">{message || error.message || 'Não foi possível atualizar os dados locais.'}</p>}
     {error?.code === 'STORAGE_VERSION_CHANGED' && <button className="border rounded p-3" onClick={() => window.location.reload()}>Reabrir página</button>}
     <button className="btn-primary px-4 py-3" disabled={busy} onClick={() => action(async () => { const result = await client.sync(); if (result.error) throw result.error; await client.refresh(); })}>Sincronizar agora</button>
-    <p role="status">{queue.length} pendência(s). {receipts.filter(item => item.kind === 'confirmed').length} recibo(s) confirmado(s).</p>
+    <p role="status">{queue.length} {queue.length === 1 ? 'pendência' : 'pendências'}. {receipts.filter(item => item.kind === 'confirmed').length} recibo(s) confirmado(s).</p>
     {!queue.length && <p>Nenhuma operação aguardando envio.</p>}
     <ul className="space-y-4">{queue.map(item => <li className="border rounded-xl p-4 space-y-2" key={item.id}>
       <h2 className="font-bold">{types[item.type] || item.type}</h2>

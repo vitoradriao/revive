@@ -37,7 +37,7 @@ describe.each(pages)('histórico nas páginas: %s', Page => {
         mount(Page);
         expect(screen.getByRole('status', { name: 'Cobertura do histórico' })).toHaveTextContent('Cópia parcial');
         expect(screen.getByRole('status', { name: 'Cobertura do histórico' })).toHaveTextContent('Offline');
-        expect(screen.getByRole('status', { name: 'Cobertura do histórico' })).toHaveTextContent('1 pendência(s)');
+        expect(screen.getByRole('status', { name: 'Cobertura do histórico' })).toHaveTextContent('1 pendência local');
         expect(screen.getByRole('status', { name: 'Cobertura do histórico' })).toHaveTextContent('Há conflitos');
         expect(screen.getByRole('status', { name: 'Cobertura do histórico' })).toHaveTextContent('aguardam atualização do consolidado');
         expect(screen.queryByText('Aumento de Risco Detectado')).not.toBeInTheDocument();

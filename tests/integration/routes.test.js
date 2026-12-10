@@ -18,7 +18,7 @@ describe('api routes', () => {
 
         expect(response.statusCode).toBe(400);
         expect(response.body).toEqual({
-            erro: 'Email e senha sao obrigatorios'
+            erro: 'Email e senha são obrigatórios'
         });
     });
 
@@ -29,7 +29,7 @@ describe('api routes', () => {
 
         expect(response.statusCode).toBe(400);
         expect(response.body).toEqual({
-            erro: 'Todos os campos sao obrigatorios'
+            erro: 'Todos os campos são obrigatórios'
         });
     });
 
@@ -41,7 +41,7 @@ describe('api routes', () => {
 
         expect(response.statusCode).toBe(400);
         expect(response.body).toEqual({
-            erro: 'Todos os campos sao obrigatorios'
+            erro: 'Todos os campos são obrigatórios'
         });
     });
 
@@ -54,7 +54,7 @@ describe('api routes', () => {
 
             expect(response.statusCode).toBe(400);
             expect(response.body).toEqual({
-                erro: 'Todos os campos sao obrigatorios'
+                erro: 'Todos os campos são obrigatórios'
             });
         }
     });

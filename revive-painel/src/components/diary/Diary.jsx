@@ -55,7 +55,7 @@ export default function Diary({ habitId, accountKey, todayOnly = false }) {
                     const next = { ...inputs, termo: event.target.value };
                     setInputs(next); applyQuery(next);
                 }} className={fieldBase} /></label>
-            <p id="diary-search-help">Até 100 caracteres. Busca literal em humor, gatilhos, conquistas e observações, sem diferença de caixa ou acentos. HTML é texto.</p>
+            <p id="diary-search-help">Busca em humor, gatilhos, conquistas e observações. Até 100 caracteres.</p>
             <label><input type="checkbox" checked={allHistory} onChange={event => {
                 const checked = event.target.checked; setAllHistory(checked);
                 applyQuery(inputs, checked);

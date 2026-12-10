@@ -207,7 +207,7 @@ export function DataProvider({ children }) {
       tempo_formatado: addiction.tempo_formatado || calcularTempoDecorrido(addiction.data_inicio)
     }));
     setAddictions(processed);
-  }, 'Nao foi possivel carregar seus vicios.');
+  }, 'Não foi possível carregar seus vícios.');
   }, [offlineClient, token, isCurrentToken, withLoading]);
 
   /**
@@ -242,7 +242,7 @@ export function DataProvider({ children }) {
       if (!isCurrentToken(requestToken)) return null;
       setSelectedAddictionRecords(regData.registros || []);
       return processedAddiction;
-    }, 'Nao foi possivel carregar os detalhes do vicio.');
+    }, 'Não foi possível carregar os detalhes do vício.');
   }, [offlineClient, offline.snapshot, offline.accountKey, accountKey, user?.id, token, isCurrentToken, withLoading]);
 
   /**
@@ -258,7 +258,7 @@ export function DataProvider({ children }) {
       if (!isCurrentToken(requestToken)) return;
       setGoals(data.metas || []);
     } catch (error) {
-      handleDataError(error, 'Nao foi possivel carregar suas metas.');
+      handleDataError(error, 'Não foi possível carregar suas metas.');
     }
   }, [offlineClient, token, isCurrentToken, handleDataError]);
 
@@ -274,7 +274,7 @@ export function DataProvider({ children }) {
       if (!isCurrentToken(requestToken)) return;
       setRelapses(data.recaidas || []);
     } catch (error) {
-      handleDataError(error, 'Nao foi possivel carregar as recaidas.');
+      handleDataError(error, 'Não foi possível carregar as recaídas.');
     }
   }, [offlineClient, token, isCurrentToken, handleDataError]);
 
@@ -289,13 +289,13 @@ export function DataProvider({ children }) {
     try {
       const data = await mensagensService.getMensagemDiaria('geral', requestToken);
       if (!isCurrentToken(requestToken)) return;
-      setMotivationalMessage(data.mensagem?.mensagem || 'Voce esta no caminho certo! Continue firme!');
+      setMotivationalMessage(data.mensagem?.mensagem || 'Você está no caminho certo! Continue firme!');
     } catch (error) {
       if (!isCurrentToken(requestToken)) return;
       void error;
       // Graceful degradation: exibe mensagem local em caso de falha na API
-      setMotivationalMessage('Cada dia e uma vitoria! Parabens pela sua jornada!');
-      showToast('error', 'Nao foi possivel carregar a mensagem do dia.');
+      setMotivationalMessage('Cada dia é uma vitória! Parabéns pela sua jornada!');
+      showToast('error', 'Não foi possível carregar a mensagem do dia.');
     }
   }, [token, isCurrentToken, showToast]);
 
@@ -320,7 +320,7 @@ export function DataProvider({ children }) {
       setAllRecords(responses.flatMap(response => response.registros || []));
     } catch (error) {
       if (!isCurrentToken(requestToken)) return;
-      handleDataError(error, 'Nao foi possivel carregar o historico de registros.');
+      handleDataError(error, 'Não foi possível carregar o histórico de registros.');
       setAllRecords([]);
     }
   }, [addictions, token, isCurrentToken, handleDataError]);
@@ -377,8 +377,8 @@ export function DataProvider({ children }) {
    */
   const deleteAddiction = useCallback((addiction) => {
     showConfirm(
-      'Confirmar Exclusao',
-      `Tem certeza que deseja excluir "${addiction.nome_vicio}"? Esta acao nao pode ser desfeita.`,
+      'Confirmar Exclusão',
+      `Tem certeza que deseja excluir "${addiction.nome_vicio}"? Esta ação não pode ser desfeita.`,
       () => withLoading(async () => {
         await viciosService.deleteConfirmedHabit(offlineClient, accountKey, addiction.id);
         if (offlineClient.getSnapshot().accountKey !== accountKey) return;
@@ -412,7 +412,7 @@ export function DataProvider({ children }) {
       return false;
     }
     if (!addictionId) {
-      showToast('error', 'Selecione um vicio antes de salvar o registro.');
+      showToast('error', 'Selecione um vício antes de salvar o registro.');
       return false;
     }
     const result = await withLoading(async () => {
@@ -423,13 +423,13 @@ export function DataProvider({ children }) {
         return true;
       }
       await registrosService.criarRegistro({ ...recordForm, vicio_id: addictionId }, token);
-      showToast('success', 'Registro diario criado!');
+      showToast('success', 'Registro diário criado!');
       if (selectedAddiction?.id && String(selectedAddiction.id) === String(addictionId)) {
         await loadAddictionDetails(addictionId);
       }
       await loadAllRecords();
       return true;
-    }, 'Nao foi possivel criar o registro diario.');
+    }, 'Não foi possível criar o registro diário.');
     // O operador ?? garante retorno false se withLoading retornar null (erro)
     return result ?? false;
   }, [offlineClient, accountKey, token, selectedAddiction, showToast, loadAddictionDetails, loadAllRecords, withLoading]);

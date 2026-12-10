@@ -75,8 +75,9 @@ describe('progresso canônico web e mobile', () => {
         const first = progressFixture();
         const view = buildProgressView({ data: { ...first, registros: first.registros.slice(0, 1), next_cursor: 'another-page' } });
         expect(view.scope).toContain('Cópia parcial');
+        expect(view.scope).not.toContain('bootstrap');
         expect(view.checkinDays).toBe(1);
-        expect(buildProgressView({ data: { ...first, registros: [], next_cursor: null } }).scope).toContain('não garante todo o histórico');
+        expect(buildProgressView({ data: { ...first, registros: [], next_cursor: null } }).scope).toContain('só os dados já carregados neste navegador');
     });
 
     it('não incorpora intenções locais nem conflitos aos indicadores consolidados', () => {

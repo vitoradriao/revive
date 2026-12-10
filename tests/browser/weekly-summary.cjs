@@ -103,7 +103,7 @@ const readStore = (page, name) => page.evaluate(({ ownerId, name }) => new Promi
             // In-app navigation keeps the offline shell and account generation.
             await page.getByRole('button', { name: 'Evolução', exact: true }).first().click();
             await summary.getByText(/Offline\. Último resumo consolidado/).waitFor();
-            assert.match(await summary.innerText(), /1 pendência\(s\).*separadas/);
+            assert.match(await summary.innerText(), /1 pendência.*separada/);
             await summary.getByText(corpus.expected.phrase, { exact: true }).waitFor();
             await summary.getByRole('button', { name: 'Atualizar resumo semanal', exact: true }).click();
             await until(() => summary.getByRole('button', { name: 'Atualizar resumo semanal', exact: true }).isEnabled());

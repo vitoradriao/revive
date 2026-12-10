@@ -62,7 +62,7 @@ const login = async (page, email = 'a@example.invalid') => {
       assert.equal((await queue(page)).length, 0);
       await page.evaluate(() => { IDBObjectStore.prototype.add = window.originalOutboxAdd; delete window.originalOutboxAdd; });
       await page.getByRole('button', { name: 'Salvar registro', exact: true }).click();
-      await page.getByText('1 pendência(s).', { exact: false }).first().waitFor();
+      await page.getByText('1 pendência.', { exact: false }).first().waitFor();
       const saved = await queue(page); assert.equal(saved.length, 1);
       const intentId = saved[0].id;
       await page.getByRole('button', { name: 'Sair', exact: true }).click();
@@ -103,7 +103,7 @@ const login = async (page, email = 'a@example.invalid') => {
       await login(page);
       await page.getByRole('button', { name: 'Sincronização', exact: true }).first().click();
       await page.getByRole('button', { name: 'Sincronizar agora', exact: true }).click();
-      await page.getByText('0 pendência(s).', { exact: false }).first().waitFor();
+      await page.getByText('0 pendências.', { exact: false }).first().waitFor();
       const stats = await (await fetch(base + '/__test/status')).json();
       assert.equal(stats.events.registros, 1); assert.equal(stats.counts.writes, 1);
       await page.getByRole('button', { name: 'Jornada', exact: true }).first().click();
@@ -113,7 +113,7 @@ const login = async (page, email = 'a@example.invalid') => {
       await page.getByRole('button', { name: /Bom/ }).click();
       await page.getByLabel('Observações', { exact: true }).fill('synthetic explicit discard');
       await page.getByRole('button', { name: 'Salvar registro', exact: true }).click();
-      await page.getByText('1 pendência(s).', { exact: false }).first().waitFor();
+      await page.getByText('1 pendência.', { exact: false }).first().waitFor();
       await page.getByRole('button', { name: 'Sair', exact: true }).click();
       await page.getByRole('button', { name: 'Descartar pendências e sair', exact: true }).click();
       await page.getByRole('heading', { name: 'Bem-vindo de volta', exact: true }).waitFor();
@@ -124,7 +124,7 @@ const login = async (page, email = 'a@example.invalid') => {
       await page.getByRole('heading', { name: 'Sincronização', exact: true }).waitFor();
       await page.getByText('Conta B sintética', { exact: true }).waitFor();
       await page.getByText('Última cópia local: ainda não disponível.', { exact: false }).waitFor({ state: 'hidden' });
-      await page.getByText('0 pendência(s).', { exact: false }).first().waitFor();
+      await page.getByText('0 pendências.', { exact: false }).first().waitFor();
       assert.equal(await page.getByText('synthetic offline persisted UI', { exact: false }).count(), 0);
       assert.equal(await page.locator('pre').count(), 0);
       const unexpected = errors.filter(message => {

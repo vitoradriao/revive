@@ -30,11 +30,11 @@ function createCredentialAuth({ supabase, jwtSecret, recoveryEnabled = process.e
                 const session = await supabase.from('app_sessions').select('id').eq('id', claims.sid)
                     .eq('usuario_id', claims.id).is('revoked_at', null).gt('expires_at', new Date().toISOString()).maybeSingle();
                 if (session.error) throw new Error();
-                if (!session.data) return res.status(401).json({ erro: 'Sessao encerrada. Entre novamente.' });
+                if (!session.data) return res.status(401).json({ erro: 'Sessão encerrada. Entre novamente.' });
             }
             req.usuarioId = claims.id;
             return next();
-        } catch { return res.status(503).json({ erro: 'Nao foi possivel validar a sessao.' }); }
+        } catch { return res.status(503).json({ erro: 'Não foi possível validar a sessão.' }); }
     };
 }
 module.exports = { createCredentialAuth, readCredentialVersion };
