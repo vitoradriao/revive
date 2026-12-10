@@ -25,7 +25,6 @@ beforeEach(() => {
 });
 test('saves pt-BR money with the revision and omits an unchanged restricted start date', async () => {
   await render(<HabitManagement habit={habit} userId="a" />);
-  await fireEvent.press(screen.getByRole('button', { name: 'Vontades e gerenciamento' }));
   await fireEvent.changeText(screen.getByLabelText('Nome do hábito'), 'Café');
   await fireEvent.changeText(screen.getByLabelText('Economia diária (R$)'), '1.234,56');
   await fireEvent.press(screen.getByText('Salvar alterações'));
@@ -34,7 +33,6 @@ test('saves pt-BR money with the revision and omits an unchanged restricted star
 test('keeps the draft and shows a recoverable conflict instead of announcing success', async () => {
   jest.mocked(updateHabit).mockRejectedValue(new ApiError('Recarregue os dados e revise sua edição.', 409, 'REVISAO_CONFLITO'));
   await render(<HabitManagement habit={habit} userId="a" />);
-  await fireEvent.press(screen.getByRole('button', { name: 'Vontades e gerenciamento' }));
   await fireEvent.changeText(screen.getByLabelText('Nome do hábito'), 'Meu rascunho');
   await fireEvent.press(screen.getByText('Salvar alterações'));
   await waitFor(() => expect(screen.getByText('Recarregue os dados e revise sua edição.')).toBeTruthy());
@@ -44,19 +42,16 @@ test('keeps the draft and shows a recoverable conflict instead of announcing suc
 test('disables editing while offline and offers reactivation for an archived habit', async () => {
   jest.mocked(NetInfo.addEventListener).mockImplementation(callback => { callback({ isConnected: false } as never); return () => {}; });
   await render(<HabitManagement habit={{ ...habit, ativo: false }} userId="a" />);
-  await fireEvent.press(screen.getByRole('button', { name: 'Vontades e gerenciamento' }));
   await fireEvent.press(screen.getByText('Reativar hábito'));
   await fireEvent.press(screen.getByText('Salvar alterações'));
   expect(updateHabit).not.toHaveBeenCalled();
   expect(screen.getByText('Conecte-se para editar, arquivar ou reativar. Nenhuma edição será salva offline.')).toBeTruthy();
 });
-test('mantém o rascunho ao recolher e reabrir o gerenciamento', async () => {
-  await render(<HabitManagement habit={habit} userId="a" />);
-  const toggle = () => fireEvent.press(screen.getByRole('button', { name: 'Vontades e gerenciamento' }));
-  await toggle();
+test('mantém o rascunho ao trocar de aba e voltar', async () => {
+  const view = await render(<HabitManagement habit={habit} userId="a" />);
   await fireEvent.changeText(screen.getByLabelText('Nome do hábito'), 'Meu rascunho');
-  await toggle();
+  await view.rerender(<HabitManagement habit={habit} userId="a" visible={false} />);
   expect(screen.queryByLabelText('Nome do hábito')).toBeNull();
-  await toggle();
+  await view.rerender(<HabitManagement habit={habit} userId="a" />);
   expect(screen.getByLabelText('Nome do hábito').props.value).toBe('Meu rascunho');
 });

@@ -16,7 +16,7 @@ import { QuickCheckin } from '@/features/checkin/quick-checkin';
 import { RecordTimeline } from '@/features/diary/record-timeline';
 import { HabitManagement } from '@/features/habits/habit-management';
 
-const sections = [{ value: 'checkin', label: 'Check-in' }, { value: 'relapse', label: 'Recaída' }, { value: 'records', label: 'Registros' }] as const;
+const sections = [{ value: 'checkin', label: 'Check-in' }, { value: 'relapse', label: 'Recaída' }, { value: 'records', label: 'Registros' }, { value: 'more', label: 'Mais' }] as const;
 type Section = typeof sections[number]['value'];
 
 const relapseSchema = z.object({ motivo: z.string().max(1000).optional() });
@@ -34,7 +34,7 @@ function HabitDetailScreen({ id, initialSection }: { id: string; initialSection?
   const mutations = useReviveMutations();
   const [motivo, setMotivo] = useState('');
   const [saving, setSaving] = useState(false);
-  const [section, setSection] = useState<Section>(initialSection === 'relapse' || initialSection === 'records' ? initialSection : 'checkin');
+  const [section, setSection] = useState<Section>(initialSection === 'relapse' || initialSection === 'records' || initialSection === 'more' ? initialSection : 'checkin');
   const inFlight = useRef(false);
   const confirming = useRef(false);
   const habit = data?.vicios.find((item) => item.id === id);
@@ -158,16 +158,18 @@ function HabitDetailScreen({ id, initialSection }: { id: string; initialSection?
         <Text style={editorialStyles.note}>Até os pequenos dias{`\n`}merecem ser lembrados.</Text>
         <View style={{ alignItems: 'flex-end' }}><Flourish /></View>
         <AppButton title="Consultar diário completo" variant="secondary" onPress={() => router.push({ pathname: '/(app)/records', params: { habitId: habit.id } })} />
-        <View style={editorialStyles.rule} />
-        <AppButton title="Excluir hábito" variant="softDanger" onPress={deleteHabit} disabled={saving} />
-        <Text style={textStyles.muted}>Também remove registros, recaídas, vontades e metas vinculados. Você confirma antes de excluir.</Text>
       </> : null}
-      {user ? <HabitManagement key={`${user.id}:${habit.id}`} habit={habit} userId={user.id}>
+      {user ? <HabitManagement key={`${user.id}:${habit.id}`} habit={habit} userId={user.id} visible={section === 'more'}>
         <Text accessibilityRole="header" style={textStyles.heading}>Vontades</Text>
         <Text style={textStyles.muted}>Um relato de vontade é diferente de uma recaída e não reinicia o contador.</Text>
         {habit.ativo !== false ? <AppButton title="Registrar vontade" onPress={() => router.push({ pathname: '/(app)/urges/new', params: { habitId: habit.id } })} /> : null}
         <AppButton title="Consultar histórico de vontades" variant="secondary" onPress={() => router.push({ pathname: '/(app)/urges', params: { habitId: habit.id } })} />
       </HabitManagement> : null}
+      {section === 'more' ? <>
+        <View style={editorialStyles.rule} />
+        <AppButton title="Excluir hábito" variant="softDanger" onPress={deleteHabit} disabled={saving} />
+        <Text style={textStyles.muted}>Também remove registros, recaídas, vontades e metas vinculados. Você confirma antes de excluir.</Text>
+      </> : null}
     </Screen>
   );
 }
