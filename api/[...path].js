@@ -47,7 +47,14 @@ module.exports = (req, res) => {
 
     if (query.path) {
         req.url = buildApiUrl(query.path, query);
+    } else {
+        const url = new URL(req.url, 'http://localhost');
+        if (url.searchParams.has('...path')) {
+            url.searchParams.delete('...path');
+            req.url = url.pathname + url.search;
+        }
     }
 
+    delete req.query;
     return app(req, res);
 };
