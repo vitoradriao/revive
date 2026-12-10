@@ -952,7 +952,7 @@ app.delete('/api/vicios/:id', authMiddleware, async (req, res) => {
 
         if (deleteError) throw deleteError;
 
-        res.json({ mensagem: 'Vício excluído definitivamente com sucesso' });
+        res.json({ mensagem: 'Vicio excluido definitivamente com sucesso' });
     } catch (error) {
         return sendInternalError(res, 'Erro ao excluir vício', error);
     }
@@ -1367,7 +1367,7 @@ app.delete('/api/metas/:id', authMiddleware, async (req, res) => {
 
         if (error) throw error;
 
-        res.json({ mensagem: 'Meta excluída com sucesso' });
+        res.json({ mensagem: 'Meta excluida com sucesso' });
     } catch (error) {
         return sendInternalError(res, 'Erro ao excluir meta', error);
     }
