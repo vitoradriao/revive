@@ -69,7 +69,7 @@ export function Disclosure({ title, children, defaultOpen = false }: React.Props
       <Text style={[styles.actionTitle, { flex: 1 }]}>{title}</Text>
       <Svg width={20} height={20} viewBox="0 0 24 24" accessible={false}><Path d={open ? 'm6 15 6-6 6 6' : 'm6 9 6 6 6-6'} fill="none" stroke={colors.text} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" /></Svg>
     </Pressable>
-    <View style={[{ gap: 16 }, !open && { display: 'none' }]} accessibilityElementsHidden={!open} importantForAccessibility={open ? 'auto' : 'no-hide-descendants'}>{children}</View>
+    {open ? <View style={{ gap: 16 }}>{children}</View> : null}
   </View>;
 }
 

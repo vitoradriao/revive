@@ -162,13 +162,12 @@ function HabitDetailScreen({ id, initialSection }: { id: string; initialSection?
         <AppButton title="Excluir hábito" variant="softDanger" onPress={deleteHabit} disabled={saving} />
         <Text style={textStyles.muted}>Também remove registros, recaídas, vontades e metas vinculados. Você confirma antes de excluir.</Text>
       </> : null}
-      <Disclosure title="Vontades e gerenciamento">
+      {user ? <HabitManagement key={`${user.id}:${habit.id}`} habit={habit} userId={user.id}>
         <Text accessibilityRole="header" style={textStyles.heading}>Vontades</Text>
         <Text style={textStyles.muted}>Um relato de vontade é diferente de uma recaída e não reinicia o contador.</Text>
         {habit.ativo !== false ? <AppButton title="Registrar vontade" onPress={() => router.push({ pathname: '/(app)/urges/new', params: { habitId: habit.id } })} /> : null}
         <AppButton title="Consultar histórico de vontades" variant="secondary" onPress={() => router.push({ pathname: '/(app)/urges', params: { habitId: habit.id } })} />
-        {user ? <HabitManagement key={`${user.id}:${habit.id}`} habit={habit} userId={user.id} /> : null}
-      </Disclosure>
+      </HabitManagement> : null}
     </Screen>
   );
 }
