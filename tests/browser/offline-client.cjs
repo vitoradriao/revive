@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const playwright = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const base = process.env.REVIVE_BROWSER_URL || 'http://127.0.0.1:4177';
 (async () => {
-  for (const engine of ['chromium', 'firefox', 'webkit']) {
+  for (const engine of (process.env.REVIVE_BROWSER_ENGINES || 'chromium,firefox,webkit').split(',')) {
     const browser = await playwright[engine].launch({ headless: true });
     try {
       const context = await browser.newContext();

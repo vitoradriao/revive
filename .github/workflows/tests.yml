@@ -2,7 +2,7 @@ name: Testes
 
 on:
   push:
-    branches: [main, master, develop, 'feature/**', 'fix/**', 'docs/**', 'chore/**']
+    branches: [main, master, develop]
   pull_request:
 
 permissions:
@@ -13,7 +13,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  scope:
+    name: Documentação e escopo
+    runs-on: ubuntu-latest
+    outputs:
+      full: ${{ steps.changes.outputs.full }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - id: changes
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # Se a base estiver fora do checkout ou o diff falhar, rode tudo.
+          full=true
+          if git cat-file -e "$BASE^{commit}" 2>/dev/null &&
+             git diff --quiet --no-renames "$BASE" HEAD -- . \
+               ':(exclude,glob)**/*.md' ':(exclude,glob)docs/**/*.png' \
+               ':(exclude,glob)docs/**/*.jpg' ':(exclude,glob)docs/**/*.webp'; then
+            full=false
+          fi
+          echo "full=$full" >> "$GITHUB_OUTPUT"
+      - run: npm run check:docs
+
   validate:
+    needs: scope
+    if: needs.scope.outputs.full == 'true'
     name: API, painel e documentação
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -40,6 +66,8 @@ jobs:
         run: npm run validate
 
   mobile:
+    needs: scope
+    if: needs.scope.outputs.full == 'true'
     name: Mobile — tipos, lint e testes
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -65,6 +93,8 @@ jobs:
         run: npm run validate
 
   postgres:
+    needs: scope
+    if: needs.scope.outputs.full == 'true'
     name: PostgreSQL 17 e API real
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -87,10 +117,17 @@ jobs:
         run: sh supabase/verification/run_ci.sh
 
   browser:
-    name: Web — sessões, IndexedDB e shell offline
+    needs: scope
+    if: needs.scope.outputs.full == 'true'
+    name: Web — ${{ matrix.engine }}
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 20
     env:
+      REVIVE_BROWSER_ENGINES: ${{ matrix.engine }}
       CI: 'true'
     steps:
       - name: Checkout
@@ -105,10 +142,10 @@ jobs:
             revive-painel/package-lock.json
       - name: Instalar dependências
         run: |
-          npm ci
-          npm ci --prefix revive-painel
-      - name: Instalar Chromium, Firefox e WebKit
-        run: npx playwright install --with-deps chromium firefox webkit
+          npm ci --no-audit --no-fund
+          npm ci --no-audit --no-fund --prefix revive-painel
+      - name: Instalar navegador
+        run: npx playwright install --with-deps "$REVIVE_BROWSER_ENGINES"
       - name: Compilar shell público
         run: npm run build:web
       - name: Validar sessões, IndexedDB, replay e reabertura offline
@@ -125,6 +162,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: progresso-web-sintetico
+          name: progresso-web-sintetico-${{ matrix.engine }}
           path: ${{ runner.temp }}/revive-browser-artifacts/progresso-*.png
           if-no-files-found: ignore
