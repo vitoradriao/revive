@@ -60,7 +60,7 @@ O painel armazena o token em `localStorage`. A API verifica o token e a propried
 - SQLite mantém snapshots e mutações pendentes separados por usuário.
 - A sincronização reenvia mutações usando chaves de idempotência.
 
-A atomicidade entre mutação e resposta idempotente ainda está em evolução ([Issue #8](https://github.com/VitorYunguiar/revive/issues/8)). A homologação de modo avião em aparelho também permanece aberta ([Issue #7](https://github.com/VitorYunguiar/revive/issues/7)).
+A atomicidade entre mutação e resposta idempotente ainda está em evolução ([Issue #8](https://github.com/vitoradriao/revive/issues/8)). A homologação de modo avião em aparelho também permanece aberta ([Issue #7](https://github.com/vitoradriao/revive/issues/7)).
 
 Detalhes: [decisão de arquitetura](../revive-mobile/docs/adr-0001-mobile-architecture.md), [contratos da API](../revive-mobile/docs/api-contracts.md) e [estado da implementação](../revive-mobile/docs/implementation-status.md).
 
@@ -68,7 +68,7 @@ Detalhes: [decisão de arquitetura](../revive-mobile/docs/adr-0001-mobile-archit
 
 O domínio utiliza `usuarios`, `vicios`, `registros_diarios`, `historico_recaidas`, `metas` e `mensagens_motivacionais`. As migrações também definem estruturas de sessões, idempotência e dispositivos para o mobile.
 
-O esquema base ainda precisa ser versionado para permitir a reprodução em banco vazio. Veja as [orientações do banco](../supabase/README.md) e a [Issue #6](https://github.com/VitorYunguiar/revive/issues/6).
+O esquema base ainda precisa ser versionado para permitir a reprodução em banco vazio. Veja as [orientações do banco](../supabase/README.md) e a [Issue #6](https://github.com/vitoradriao/revive/issues/6).
 
 ## Publicação e automação
 

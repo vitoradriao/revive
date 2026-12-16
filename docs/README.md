@@ -9,6 +9,7 @@ Os guias abaixo descrevem a organização atual do projeto. As entregas acadêmi
 | Conhecer o produto | [README principal](../README.md) |
 | Avaliar funcionalidades e processo | [Roteiro de avaliação](guia-avaliacao.md) |
 | Executar API e painel | [Instalação e configuração](instalacao.md) |
+| Baixar o APK de avaliação | [Android e instruções de instalação](../revive-mobile/README.md#apk-de-avaliação) |
 | Executar ou compilar o aplicativo | [Guia mobile](../revive-mobile/README.md) |
 | Compreender a solução | [Arquitetura e fluxos](arquitetura-fluxograma.md) |
 | Preparar o banco | [Orientações do Supabase](../supabase/README.md) |
@@ -77,4 +78,4 @@ Os guias abaixo descrevem a organização atual do projeto. As entregas acadêmi
 - [Registro de publicação de desenvolvimento](../revive-mobile/docs/deployment-validation.md): evidências datadas de API, painel e build Android.
 - [Registro de validação do Supabase](../revive-mobile/docs/supabase-development-validation.md): verificações do ambiente de desenvolvimento.
 
-Registros datados demonstram o que foi verificado naquele momento. O estado das verificações atuais deve ser consultado no [GitHub Actions](https://github.com/VitorYunguiar/revive/actions/workflows/tests.yml).
+Registros datados demonstram o que foi verificado naquele momento. O estado das verificações atuais deve ser consultado no [GitHub Actions](https://github.com/vitoradriao/revive/actions/workflows/tests.yml).

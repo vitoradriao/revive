@@ -4,7 +4,7 @@ Este roteiro reúne os caminhos para conhecer o produto, localizar sua implement
 
 ## 1. Conhecer o produto
 
-Abra a [demonstração web](https://revive-beryl.vercel.app). O ambiente utiliza um banco de desenvolvimento e não inclui uma conta pública compartilhada. Para explorar as áreas autenticadas, crie uma conta de teste usando informações fictícias e um endereço que você controla.
+Para testar no Android, consulte o [APK de avaliação](../revive-mobile/README.md#apk-de-avaliação). Para testar no navegador, abra o [painel web](https://revive-beryl.vercel.app). O ambiente utiliza um banco de desenvolvimento e não inclui uma conta pública compartilhada. Para explorar as áreas autenticadas, crie uma conta de teste usando informações fictícias e um endereço que você controla.
 
 Sugestão de percurso:
 
@@ -30,19 +30,20 @@ As ações autenticadas gravam dados na conta utilizada. O ambiente de demonstra
 
 ## 3. Conferir a qualidade
 
-- Consulte as execuções no [GitHub Actions](https://github.com/VitorYunguiar/revive/actions/workflows/tests.yml), incluindo o commit e os logs de cada job.
+- Consulte as execuções no [GitHub Actions](https://github.com/vitoradriao/revive/actions/workflows/tests.yml), incluindo o commit e os logs de cada job.
 - Execute as suítes conforme o [guia de testes](testes.md). Elas não exigem um banco real.
 - Confira os critérios e os resultados descritos nos PRs; um status verde indica as verificações executadas, não cobertura completa do produto.
-- Para Android, consulte o [guia mobile](../revive-mobile/README.md). Build e testes automatizados não substituem a homologação em aparelho físico, acompanhada na [Issue #7](https://github.com/VitorYunguiar/revive/issues/7).
+- Para Android, consulte o [guia mobile](../revive-mobile/README.md). Build e testes automatizados não substituem a homologação em aparelho físico, acompanhada na [Issue #7](https://github.com/vitoradriao/revive/issues/7).
 
 ## 4. Conferir o processo
 
 | Evidência | Onde consultar |
 | --- | --- |
-| Tarefas e critérios de conclusão | [Issues](https://github.com/VitorYunguiar/revive/issues) |
-| Alterações e validações por entrega | [Pull Requests](https://github.com/VitorYunguiar/revive/pulls?q=is%3Apr) |
-| Evolução do código | [Histórico de commits](https://github.com/VitorYunguiar/revive/commits/main/) |
-| Distribuição do instalador | [Release Node.js](https://github.com/VitorYunguiar/revive/releases/tag/tools-node-v22.20.0) |
+| Tarefas e critérios de conclusão | [Issues](https://github.com/vitoradriao/revive/issues) |
+| Alterações e validações por entrega | [Pull Requests](https://github.com/vitoradriao/revive/pulls?q=is%3Apr) |
+| Evolução do código | [Histórico de commits](https://github.com/vitoradriao/revive/commits/main/) |
+| Distribuição do aplicativo | [APK de avaliação de 19/11/2026](https://github.com/vitoradriao/revive/releases/tag/banca-2026-11-19) |
+| Instalador do Node.js | [Release Node.js](https://github.com/vitoradriao/revive/releases/tag/tools-node-v22.20.0) |
 | Fluxo de trabalho documentado | [CONTRIBUTING](../CONTRIBUTING.md) |
 | Documentos do semestre | [Fase 02](academico/fase-02/README.md) |
 

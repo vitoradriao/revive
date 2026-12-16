@@ -8,7 +8,7 @@ O painel oferece também [recuperação pública, exclusão e saída coordenada]
 
 ## Provedor e configuração
 
-A implementação usa SMTP com [Nodemailer](https://nodemailer.com/smtp), sem dependência de um fornecedor específico. O provedor de homologação é o [Westmail](https://github.com/vitoradriao/westmail): Stalwart com relay Gmail autorizado e SMTP TLS público via Tailscale Funnel. Mailpit 1.31.4 continua sendo somente a caixa SMTP dos testes locais/CI.
+A implementação usa SMTP com [Nodemailer](https://nodemailer.com/smtp), sem dependência de um fornecedor específico. O provedor de homologação é o [Westmail](recovery-rollout-2026-10-09.md): Stalwart com relay Gmail autorizado e SMTP TLS público via Tailscale Funnel. Mailpit 1.31.4 continua sendo somente a caixa SMTP dos testes locais/CI.
 
 Para Westmail, use `SMTP_HOST=westmail.tail9d73df.ts.net`, `SMTP_PORT=8443` e `SMTP_SECURE=true`. Cada aplicativo recebe uma identidade interna com apenas autenticação/envio; `SMTP_USER`/`SMTP_PASSWORD` são credenciais Westmail exclusivas do Revive. `RECOVERY_EMAIL_FROM` deve corresponder ao endereço Gmail autorizado do relay. A senha Google e as credenciais do proprietário não são compartilhadas com o backend. A configuração local foi salva no `.env` ignorado pelo Git, com acesso restrito e `PASSWORD_RECOVERY_ENABLED=false` até o rollout.
 
