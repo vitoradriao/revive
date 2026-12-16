@@ -33,7 +33,7 @@ const closeEditor = page => page.getByRole('button', { name: 'Fechar detalhe', e
         const server = spawn(process.execPath, [path.join(__dirname, 'session-fixture.cjs')], {
             env: { ...process.env, REVIVE_BROWSER_API_PORT: String(port) }, stdio: ['ignore', 'pipe', 'pipe']
         });
-        let browser, mobile;
+        let context, mobile;
         const errors = [], failedReads = new Set();
         let expectedNetworkFailure = false;
         try {
@@ -42,9 +42,12 @@ const closeEditor = page => page.getByRole('button', { name: 'Fechar detalhe', e
                 server.once('error', reject);
                 server.stdout.on('data', chunk => { if (String(chunk).includes('Synthetic session HTTP API')) { clearTimeout(timer); resolve(); } });
             });
-            browser = await playwright[engine].launch({ headless: true,
-                ...(process.env.REVIVE_BROWSER_EXECUTABLE ? { executablePath: process.env.REVIVE_BROWSER_EXECUTABLE } : {}) });
-            const context = await browser.newContext({ viewport: { width: 1280, height: 1000 }, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
+            // A fresh temporary profile keeps IndexedDB on disk across the simulated
+            // network outage and reload. Playwright removes it when the context closes.
+            context = await playwright[engine].launchPersistentContext('', {
+                headless: true, viewport: { width: 1280, height: 1000 }, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo',
+                ...(process.env.REVIVE_BROWSER_EXECUTABLE ? { executablePath: process.env.REVIVE_BROWSER_EXECUTABLE } : {})
+            });
             context.setDefaultTimeout(20000);
             // Functional captures use system fonts and do not depend on the external font CDN.
             await context.route('https://fonts.googleapis.com/**', route => route.fulfill({ contentType: 'text/css', body: '' }));
@@ -79,6 +82,7 @@ const closeEditor = page => page.getByRole('button', { name: 'Fechar detalhe', e
             await quick.getByRole('button', { name: 'Adicionar reflexão opcional' }).click();
             await quick.getByLabel('Observações', { exact: true }).fill('Criação sintética');
             await page.clock.setFixedTime(new Date('2026-10-23T03:01:00Z'));
+            assert.equal((await readStore(page, 'outbox')).length, 0);
             expectedNetworkFailure = true;
             await fetch(base + '/__test/network', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ offline: true }) });
             await quick.getByRole('button', { name: 'Salvar check-in' }).click();
@@ -205,11 +209,10 @@ const closeEditor = page => page.getByRole('button', { name: 'Fechar detalhe', e
                 || error.expectedNetworkFailure && error.message.trim().endsWith(`/127.0.0.1:${port}/api/v2/web-auth/refresh due to access control checks.`)
             )));
             assert.deepEqual(unexpected, []);
-            results.push({ engine, browserVersion: browser.version(), midnight: true, offlineCreateUpdateReload: true, lostResponseReplay: true, canonicalId: true,
+            results.push({ engine, browserVersion: context.browser().version(), midnight: true, offlineCreateUpdateReload: true, lostResponseReplay: true, canonicalId: true,
                 nativeSessionConflict: true, localAfterReload: true, explicitReapply: true, pagination: true, legacy: true, archived: true, keyboard: true, accountIsolation: true });
-            await context.close();
         } finally {
-            await mobile?.dispose(); await browser?.close();
+            await mobile?.dispose(); await context?.close();
             if (server.exitCode === null && server.signalCode === null) {
                 const stopped = new Promise(resolve => server.once('exit', resolve)); server.kill(); await stopped;
             }

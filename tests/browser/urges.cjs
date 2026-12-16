@@ -90,12 +90,15 @@ const verifyStorageIsolation = async context => {
         const port = await freePort(), base = `http://127.0.0.1:${port}`;
         const network = offline => fetch(base + '/__test/network', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ offline }) });
         const server = spawn(process.execPath, [path.join(__dirname, 'session-fixture.cjs')], { env: { ...process.env, REVIVE_BROWSER_API_PORT: String(port) }, stdio: ['ignore', 'pipe', 'pipe'] });
-        let browser;
+        let context;
         const errors = [], failedReads = new Set(); let expectedNetworkFailure = false;
         try {
             await new Promise((resolve, reject) => { const timer = setTimeout(() => reject(new Error('Fixture não iniciou.')), 10000); server.once('error', reject); server.stdout.on('data', chunk => { if (String(chunk).includes('Synthetic session HTTP API')) { clearTimeout(timer); resolve(); } }); });
-            browser = await playwright[engine].launch({ headless: true });
-            const context = await browser.newContext({ viewport: { width: 1280, height: 1000 }, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
+            // A fresh temporary profile keeps IndexedDB on disk across the simulated
+            // network outage and reload. Playwright removes it when the context closes.
+            context = await playwright[engine].launchPersistentContext('', {
+                headless: true, viewport: { width: 1280, height: 1000 }, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo',
+            });
             context.setDefaultTimeout(25000);
             await context.route('https://fonts.googleapis.com/**', route => route.fulfill({ contentType: 'text/css', body: '' }));
             await context.exposeBinding('__testFailedRead', (_source, value) => {
@@ -135,6 +138,7 @@ const verifyStorageIsolation = async context => {
             await form.getByLabel('Nota (opcional)').fill('Nota sintética');
             const output = process.env.REVIVE_BROWSER_ARTIFACTS;
             if (output) { fs.mkdirSync(output, { recursive: true }); await form.screenshot({ path: path.join(output, `urge-form-${engine}.png`), animations: 'disabled' }); }
+            assert.equal((await readStore(page, 'outbox')).length, 0);
             expectedNetworkFailure = true;
             await network(true);
             await form.getByRole('button', { name: 'Salvar vontade', exact: true }).click();
@@ -264,11 +268,10 @@ const verifyStorageIsolation = async context => {
             )));
             assert.deepEqual(unexpected, []);
             const storage = await verifyStorageIsolation(context);
-            results.push({ ...storage, engine, browserVersion: browser.version(), offlineReload: true, lostCommitResponse: true, timeoutAfterCommit: true, sameKeyReplay: true, transactionalReceipt: true,
+            results.push({ ...storage, engine, browserVersion: context.browser().version(), offlineReload: true, lostCommitResponse: true, timeoutAfterCommit: true, sameKeyReplay: true, transactionalReceipt: true,
                 counterUnchanged: true, tiedPages: true, unknownTriggers: true, archiveDraft: true, definitiveRejectionRecovery: true, partialCalendar: true, keyboardAndAccessibleNames: true, accountIsolation: true });
-            await context.close();
         } finally {
-            await browser?.close();
+            await context?.close();
             if (server.exitCode === null && server.signalCode === null) { const stopped = new Promise(resolve => server.once('exit', resolve)); server.kill(); await stopped; }
         }
     }

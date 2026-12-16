@@ -5,7 +5,10 @@ module.exports = accountId => (page, name) => page.evaluate(async ({ accountId, 
     const open = () => new Promise((resolve, reject) => {
         const request = indexedDB.open('revive-account-' + accountId);
         // A probe must never create an empty database before the app has opened it.
-        request.onupgradeneeded = () => request.transaction.abort();
+        request.onupgradeneeded = () => {
+            reject(new Error('Missing account database before observing ' + name));
+            request.transaction.abort();
+        };
         request.onerror = () => reject(request.error);
         request.onsuccess = () => {
             const db = request.result;
