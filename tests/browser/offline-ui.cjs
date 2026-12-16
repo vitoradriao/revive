@@ -12,11 +12,8 @@ const launchFixture = async number => {
   return child;
 };
 const stop = async child => { if (child?.exitCode === null && child?.signalCode === null) { const done = new Promise(resolve => child.once('exit', resolve)); child.kill(); await done; } };
-const queue = page => page.evaluate(user => new Promise((resolve, reject) => {
-  const req = indexedDB.open('revive-account-' + user);
-  req.onerror = () => reject(req.error);
-  req.onsuccess = () => { const db = req.result, tx = db.transaction('outbox'); const read = tx.objectStore('outbox').getAll(); read.onsuccess = () => resolve(read.result); tx.oncomplete = () => db.close(); };
-}), A);
+const readStore = require('./read-store.cjs')(A);
+const queue = page => readStore(page, 'outbox');
 const login = async (page, email = 'a@example.invalid') => {
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Senha', { exact: true }).fill('Synthetic!1');

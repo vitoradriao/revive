@@ -11,6 +11,7 @@ const storageError = error => error?.code === 'STORAGE_BLOCKED' ? error : Object
 const stable = value => JSON.stringify(value, (_key, item) => item && !Array.isArray(item) && typeof item === 'object'
   ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a.localeCompare(b))) : item);
 const clone = value => structuredClone(value);
+const bySequence = (a, b) => a.sequence - b.sequence || a.id.localeCompare(b.id);
 const receiptEntity = (type, response) => {
   const key = type.startsWith('record.') ? 'registro' : type.startsWith('goal.') ? 'meta' : type === 'urge.create' ? 'vontade' : 'recaida';
   const entity = response?.[key];
@@ -327,7 +328,16 @@ function accountStore(db, userId, onVersionChange) {
     getPage: (kind, filters) => read('pages', kind + ':' + stable(filters)),
     getPages: () => all('pages'), getReceipt: id => read('receipts', id), getReceipts: () => all('receipts'),
     getMapping: id => read('mappings', id),
-    getQueue: async () => (await all('outbox')).sort((a, b) => a.sequence - b.sequence || a.id.localeCompare(b.id)),
+    getQueue: async () => (await all('outbox')).sort(bySequence),
+    // One read transaction keeps the panel's queue and receipts on the same committed revision.
+    getPanelState: () => run(['snapshots', 'outbox', 'receipts', 'meta'], 'readonly', (tx, set) => {
+      const state = {};
+      tx.objectStore('snapshots').get('bootstrap').onsuccess = e => { state.snapshot = e.target.result || null; };
+      tx.objectStore('outbox').getAll().onsuccess = e => { state.queue = e.target.result.sort(bySequence); };
+      tx.objectStore('receipts').getAll().onsuccess = e => { state.receipts = e.target.result; };
+      tx.objectStore('meta').get('journeyPreferences').onsuccess = e => { state.preferences = e.target.result?.value || null; };
+      set(state);
+    }),
     markSending: id => changeEntry(id, item => ({ ...item, status: 'sending', attempts: item.attempts + 1, lastError: null })),
     markFailed: (id, error) => changeEntry(id, item => {
       const localPermanent = ['RECEIPT_INVALID', 'INTENT_INVALID', 'DEPENDENCY_INVALID', 'ACCOUNT_CHANGED', 'SESSAO_ALTERADA', 'STORAGE_VERSION_CHANGED'].includes(error.code);

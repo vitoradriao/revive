@@ -17,15 +17,7 @@ const login = async (page, email = 'a@example.invalid') => {
     await page.getByRole('button', { name: 'Entrar e continuar', exact: true }).click();
     await page.getByRole('button', { name: 'Sair', exact: true }).waitFor();
 };
-const readStore = (page, name) => page.evaluate(({ accountId, name }) => new Promise((resolve, reject) => {
-    const open = indexedDB.open('revive-account-' + accountId);
-    open.onerror = () => reject(open.error);
-    open.onsuccess = () => {
-        const db = open.result, tx = db.transaction(name), request = tx.objectStore(name).getAll();
-        let rows; request.onsuccess = () => { rows = request.result; };
-        tx.oncomplete = () => { db.close(); resolve(rows); }; tx.onabort = () => reject(tx.error);
-    };
-}), { accountId, name });
+const readStore = require('./read-store.cjs')(accountId);
 const until = async check => {
     const deadline = Date.now() + 20000;
     while (!await check()) {

@@ -25,7 +25,7 @@ const run = page => page.evaluate(() => window.testSync.run().then(result => ({
 })));
 (async () => {
   const results = [];
-  for (const engine of ['chromium', 'firefox', 'webkit']) {
+  for (const engine of (process.env.REVIVE_BROWSER_ENGINES || 'chromium,firefox,webkit').split(',')) {
     await fetch(fixture + '/__test/reset', { method: 'POST' });
     const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'revive-sync-'));
     const options = { headless: true, ...(engine === 'chromium' && process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {}) };

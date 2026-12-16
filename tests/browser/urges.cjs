@@ -7,13 +7,8 @@ const playwright = require('playwright');
 const accountId = '00000000-0000-4000-8000-000000000001';
 const habitId = '10000000-0000-4000-8000-000000000001';
 const freePort = () => new Promise(resolve => { const server = net.createServer(); server.listen(0, '127.0.0.1', () => { const port = server.address().port; server.close(() => resolve(port)); }); });
-const until = async check => { const deadline = Date.now() + 35000; while (!await check()) { if (Date.now() > deadline) throw new Error('Estado esperado de vontades não chegou.'); await new Promise(resolve => setTimeout(resolve, 100)); } };
-const readStore = (page, name) => page.evaluate(({ accountId, name }) => new Promise((resolve, reject) => {
-    const open = indexedDB.open('revive-account-' + accountId);
-    open.onerror = () => reject(open.error);
-    open.onsuccess = () => { const db = open.result, tx = db.transaction(name), request = tx.objectStore(name).getAll(); let rows;
-        request.onsuccess = () => { rows = request.result; }; tx.oncomplete = () => { db.close(); resolve(rows); }; tx.onabort = () => reject(tx.error); };
-}), { accountId, name });
+const until = async (check, interval = 100) => { const deadline = Date.now() + 35000; while (!await check()) { if (Date.now() > deadline) throw new Error('Estado esperado de vontades não chegou.'); await new Promise(resolve => setTimeout(resolve, interval)); } };
+const readStore = require('./read-store.cjs')(accountId);
 const login = async (page, email = 'a@example.invalid') => {
     await page.getByLabel('Email', { exact: true }).fill(email);
     await page.getByLabel('Senha', { exact: true }).fill('Synthetic!1');
@@ -95,12 +90,15 @@ const verifyStorageIsolation = async context => {
         const port = await freePort(), base = `http://127.0.0.1:${port}`;
         const network = offline => fetch(base + '/__test/network', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ offline }) });
         const server = spawn(process.execPath, [path.join(__dirname, 'session-fixture.cjs')], { env: { ...process.env, REVIVE_BROWSER_API_PORT: String(port) }, stdio: ['ignore', 'pipe', 'pipe'] });
-        let browser;
+        let context;
         const errors = [], failedReads = new Set(); let expectedNetworkFailure = false;
         try {
             await new Promise((resolve, reject) => { const timer = setTimeout(() => reject(new Error('Fixture não iniciou.')), 10000); server.once('error', reject); server.stdout.on('data', chunk => { if (String(chunk).includes('Synthetic session HTTP API')) { clearTimeout(timer); resolve(); } }); });
-            browser = await playwright[engine].launch({ headless: true });
-            const context = await browser.newContext({ viewport: { width: 1280, height: 1000 }, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
+            // A fresh temporary profile keeps IndexedDB on disk across the simulated
+            // network outage and reload. Playwright removes it when the context closes.
+            context = await playwright[engine].launchPersistentContext('', {
+                headless: true, viewport: { width: 1280, height: 1000 }, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo',
+            });
             context.setDefaultTimeout(25000);
             await context.route('https://fonts.googleapis.com/**', route => route.fulfill({ contentType: 'text/css', body: '' }));
             await context.exposeBinding('__testFailedRead', (_source, value) => {
@@ -140,11 +138,14 @@ const verifyStorageIsolation = async context => {
             await form.getByLabel('Nota (opcional)').fill('Nota sintética');
             const output = process.env.REVIVE_BROWSER_ARTIFACTS;
             if (output) { fs.mkdirSync(output, { recursive: true }); await form.screenshot({ path: path.join(output, `urge-form-${engine}.png`), animations: 'disabled' }); }
+            assert.equal((await readStore(page, 'outbox')).length, 0);
             expectedNetworkFailure = true;
             await network(true);
             await form.getByRole('button', { name: 'Salvar vontade', exact: true }).click();
-            await until(async () => (await readStore(page, 'outbox')).length === 1);
-            const [intent] = await readStore(page, 'outbox');
+            await form.getByRole('status').filter({ hasText: /Vontade salva neste navegador|Falha na sincronização/ }).waitFor();
+            const saved = await readStore(page, 'outbox');
+            assert.equal(saved.length, 1);
+            const [intent] = saved;
             assert.equal(intent.type, 'urge.create'); assert.equal(intent.payload.intensidade, 0);
             assert.equal(intent.payload.occurred_at, '2026-10-22T15:30:42.000Z');
             assert.equal(intent.payload.timezone, 'America/Sao_Paulo');
@@ -162,7 +163,7 @@ const verifyStorageIsolation = async context => {
             await network(false);
             const waitingSince = Date.now();
             await page.getByRole('button', { name: 'Restaurar sessão', exact: true }).click();
-            await until(async () => { const status = await (await fetch(base + '/__test/status')).json(); return status.events.vontades === 1 && (await readStore(page, 'outbox')).some(row => row.id === intent.id && row.status === 'retry'); });
+            await until(async () => { const status = await (await fetch(base + '/__test/status')).json(); return status.events.vontades === 1 && (await readStore(page, 'outbox')).some(row => row.id === intent.id && row.status === 'retry'); }, 500);
             assert.ok(Date.now() - waitingSince >= 19000, 'A resposta deve permanecer aberta até o timeout real.');
             assert.equal((await readStore(page, 'receipts')).some(row => row.key === intent.id), false);
             // Reopen after the server commit and before receipt reconciliation.
@@ -267,11 +268,10 @@ const verifyStorageIsolation = async context => {
             )));
             assert.deepEqual(unexpected, []);
             const storage = await verifyStorageIsolation(context);
-            results.push({ ...storage, engine, browserVersion: browser.version(), offlineReload: true, lostCommitResponse: true, timeoutAfterCommit: true, sameKeyReplay: true, transactionalReceipt: true,
+            results.push({ ...storage, engine, browserVersion: context.browser().version(), offlineReload: true, lostCommitResponse: true, timeoutAfterCommit: true, sameKeyReplay: true, transactionalReceipt: true,
                 counterUnchanged: true, tiedPages: true, unknownTriggers: true, archiveDraft: true, definitiveRejectionRecovery: true, partialCalendar: true, keyboardAndAccessibleNames: true, accountIsolation: true });
-            await context.close();
         } finally {
-            await browser?.close();
+            await context?.close();
             if (server.exitCode === null && server.signalCode === null) { const stopped = new Promise(resolve => server.once('exit', resolve)); server.kill(); await stopped; }
         }
     }

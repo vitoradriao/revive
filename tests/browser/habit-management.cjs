@@ -10,15 +10,8 @@ const freePort = () => new Promise((resolve, reject) => {
     const server = net.createServer(); server.once('error', reject);
     server.listen(0, '127.0.0.1', () => { const port = server.address().port; server.close(() => resolve(port)); });
 });
-const entries = page => page.evaluate(userId => new Promise((resolve, reject) => {
-    const open = indexedDB.open('revive-account-' + userId);
-    open.onerror = () => reject(open.error);
-    open.onsuccess = () => {
-        const db = open.result, tx = db.transaction('outbox'), read = tx.objectStore('outbox').getAll();
-        let rows; read.onsuccess = () => { rows = read.result; };
-        tx.oncomplete = () => { db.close(); resolve(rows); };
-    };
-}), accountId);
+const readStore = require('./read-store.cjs')(accountId);
+const entries = page => readStore(page, 'outbox');
 const insertEarlierIntent = page => page.evaluate(({ accountId, habitId }) => navigator.locks.request('revive-sync-' + accountId, () => new Promise((resolve, reject) => {
     const open = indexedDB.open('revive-account-' + accountId);
     open.onerror = () => reject(open.error);

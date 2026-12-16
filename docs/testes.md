@@ -205,7 +205,9 @@ Os testes cobrem formularios, datas, funcoes de dominio, cliente HTTP e sincroni
 
 `npm run check:docs` confere links locais Markdown e atributos HTML `src`/`href` contra os caminhos versionados. Detecta arquivos ausentes, nao versionados e diferencas de maiusculas/minusculas. Os novos arquivos precisam estar no indice do Git. O verificador nao valida URLs externas nem ancoras de secoes.
 
-O [workflow](../.github/workflows/tests.yml) executa dois jobs independentes: API/painel/documentacao e mobile. O CI usa Node.js 22, instalacao por lockfile e valores ficticios de ambiente para testes. Nao acessa o banco de desenvolvimento nem compila um APK.
+O [workflow](../.github/workflows/tests.yml) roda em pull requests e em pushes para `main`, `master` e `develop`. Cada atualização de uma branch de trabalho com PR aberto dispara uma única execução. Quando só mudam arquivos Markdown ou imagens PNG, JPG e WebP em `docs/`, o CI confere a documentação. Se a base da comparação não estiver disponível, ele executa a suíte completa.
+
+Para mudanças de código, o CI valida API e painel, mobile, PostgreSQL e os três navegadores em paralelo. Cada job web instala apenas o navegador que usa. O comando `npm run test:browser` executa dois grupos de cenários simultaneamente e informa o tempo de cada cenário. Sessões e sincronização usam o mesmo servidor de teste e rodam em sequência. O teste de sessões usa Chromium. Os demais usam Chromium, Firefox e WebKit por padrão. Para reproduzir um job, defina `REVIVE_BROWSER_ENGINES` como `chromium`, `firefox` ou `webkit`. O CI usa dependências dos lockfiles e dados fictícios. Não acessa o banco de desenvolvimento nem compila um APK.
 
 As [capturas antigas](evidencias-testes/README.md) sao evidencias historicas. Consulte o commit e os logs da execucao no [GitHub Actions](https://github.com/vitoradriao/revive/actions/workflows/tests.yml) para conhecer o resultado atual.
 

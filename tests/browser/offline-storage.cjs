@@ -9,7 +9,7 @@ const modulePath = '/src/offline/account-database.js';
 const A = '00000000-0000-4000-8000-000000000011', B = '00000000-0000-4000-8000-000000000012';
 const results = [];
 (async () => {
-  for (const engine of ['chromium', 'firefox', 'webkit']) {
+  for (const engine of (process.env.REVIVE_BROWSER_ENGINES || 'chromium,firefox,webkit').split(',')) {
     const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'revive-idb-'));
     const options = { headless: true, ...(engine === 'chromium' && process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {}) };
     let context;
@@ -45,6 +45,11 @@ const results = [];
         await store.savePage('records', { inicio: '2026-10-01', fim: '2026-10-16', cursor: null },
           { registros: [record], next_cursor: 'synthetic-more-pages' });
         await store.enqueue('record.update', { recordId: 'local:' + ids.create, expected_version: null, observacoes: 'correction' }, { id: ids.edit, dependsOn: ids.create });
+        await store.savePreferences({ primary_habit_id: ids.habit });
+        const panel = await store.getPanelState();
+        if (panel.snapshot.data.usuario.id !== A || panel.preferences.primary_habit_id !== ids.habit ||
+            panel.queue.length !== 2 || panel.queue[0].id !== ids.create || panel.queue[1].id !== ids.edit ||
+            panel.receipts.length) throw Error('inconsistent panel state before sync');
         let failed = false, once = true;
         const nativePut = IDBObjectStore.prototype.put;
         IDBObjectStore.prototype.put = function (...args) {
@@ -57,6 +62,8 @@ const results = [];
         finally { IDBObjectStore.prototype.put = nativePut; }
         if (!failed || await store.getReceipt(ids.create) || await store.getMapping(ids.create) || (await store.getQueue()).length !== 2) throw Error('aborted receipt changed local state');
         await store.acknowledge(ids.create, { registro: record });
+        const synced = await store.getPanelState();
+        if (synced.queue.length !== 1 || synced.receipts[0]?.key !== ids.create) throw Error('inconsistent panel state after sync');
         const edit = (await store.getQueue())[0];
         if (edit.id !== ids.edit || edit.payload.recordId !== ids.record || edit.payload.expected_version !== 1 || edit.dependsOn) throw Error('dependent correction not bound');
         if ((await store.getPage('records', { fim: '2026-10-16', cursor: null, inicio: '2026-10-01' })).data.next_cursor !== 'synthetic-more-pages') throw Error('cached page/cursor lost');

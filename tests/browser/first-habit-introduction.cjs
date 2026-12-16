@@ -36,14 +36,7 @@ const fillHabit = async page => {
     assert.equal(await page.getByLabel('Nome do hábito', { exact: true }).evaluate(element => element === document.activeElement), true);
     await page.getByLabel('Nome do hábito', { exact: true }).fill('Hábito de teste');
 };
-const localRows = (page, store) => page.evaluate(({ accountId, store }) => new Promise((resolve, reject) => {
-    const open = indexedDB.open('revive-account-' + accountId);
-    open.onerror = () => reject(new Error('Armazenamento sintético indisponível'));
-    open.onsuccess = () => {
-        const db = open.result, tx = db.transaction(store), read = tx.objectStore(store).getAll();
-        read.onsuccess = () => resolve(read.result); tx.oncomplete = () => db.close();
-    };
-}), { accountId, store });
+const localRows = require('./read-store.cjs')(accountId);
 const peer = (page, patch) => page.evaluate(async patch => {
     const login = await fetch('/api/v2/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'a@example.invalid', senha: 'Synthetic!1' }) });
     const session = await login.json(), headers = { Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' };

@@ -4,19 +4,17 @@ const { spawn } = require('node:child_process');
 const playwright = require('playwright');
 const accountId = '00000000-0000-4000-8000-000000000001', habitId = '10000000-0000-4000-8000-000000000001';
 const freePort = () => new Promise(resolve => { const server = net.createServer(); server.listen(0, '127.0.0.1', () => { const port = server.address().port; server.close(() => resolve(port)); }); });
-const until = async check => {
+const until = async (check, interval = 100) => {
     const deadline = Date.now() + 25000;
-    while (!await check()) { if (Date.now() > deadline) throw new Error('Estado esperado de metas/recaídas não chegou.'); await new Promise(resolve => setTimeout(resolve, 100)); }
+    while (!await check()) { if (Date.now() > deadline) throw new Error('Estado esperado de metas/recaídas não chegou.'); await new Promise(resolve => setTimeout(resolve, interval)); }
 };
-const readStore = (page, name, userId = accountId) => page.evaluate(({ name, userId }) => new Promise((resolve, reject) => {
-    const open = indexedDB.open('revive-account-' + userId);
-    open.onerror = () => reject(open.error);
-    open.onsuccess = () => {
-        const db = open.result, tx = db.transaction(name), request = tx.objectStore(name).getAll();
-        let rows; request.onsuccess = () => { rows = request.result; };
-        tx.oncomplete = () => { db.close(); resolve(rows); }; tx.onabort = () => reject(tx.error);
-    };
-}), { name, userId });
+// A local goal can render before the preceding submission releases the form.
+// Wait for an actionable button, then send both clicks in the same event loop turn.
+const doubleSubmit = async locator => {
+    await locator.click({ trial: true });
+    await locator.evaluate(button => { button.click(); button.click(); });
+};
+const readStore = require('./read-store.cjs')(accountId);
 const login = async (page, email = 'a@example.invalid') => {
     await page.getByLabel('Email', { exact: true }).fill(email);
     await page.getByLabel('Senha', { exact: true }).fill('Synthetic!1');
@@ -83,14 +81,14 @@ const login = async (page, email = 'a@example.invalid') => {
             await page.getByLabel('Descrição da meta', { exact: true }).fill('Meta offline sintética');
             await page.getByLabel('Dias objetivo', { exact: true }).fill('30');
             expectedNetworkFailure = true; await control('network', { offline: true });
-            await page.getByRole('button', { name: 'Adicionar meta', exact: true }).evaluate(button => { button.click(); button.click(); });
+            await doubleSubmit(page.getByRole('button', { name: 'Adicionar meta', exact: true }));
             await until(async () => (await readStore(page, 'outbox')).length === 1);
             console.log(engine + ': criação offline');
             const [creation] = await readStore(page, 'outbox');
             assert.equal(creation.type, 'goal.create'); assert.equal(creation.payload.dias_abstinencia_inicio, undefined);
             const local = page.getByRole('group', { name: 'Meta: Meta offline sintética', exact: true });
             await local.getByText(/Base será confirmada/).waitFor();
-            await local.getByRole('button', { name: 'Marcar como concluída' }).evaluate(button => { button.click(); button.click(); });
+            await doubleSubmit(local.getByRole('button', { name: 'Marcar como concluída' }));
             await until(async () => (await readStore(page, 'outbox')).length === 2);
             console.log(engine + ': conclusão dependente');
             const child = (await readStore(page, 'outbox')).find(row => row.type === 'goal.complete');
@@ -158,7 +156,7 @@ const login = async (page, email = 'a@example.invalid') => {
             const pendingReset = (await readStore(page, 'outbox'))[0];
             assert.equal(pendingReset.payload.resetarContador, true);
             assert.equal((await readStore(page, 'snapshots'))[0].data.vicios.find(row => row.id === habitId).progresso.sequencia_atual_dias, 32);
-            await until(async () => (await readStore(page, 'outbox')).some(row => row.status === 'retry'));
+            await until(async () => (await readStore(page, 'outbox')).some(row => row.status === 'retry'), 500);
             await control('goal-transport', { mode: 'normal' });
             await page.goto(base + '/sincronizacao'); await page.getByRole('button', { name: 'Tentar novamente', exact: true }).click();
             await until(async () => (await readStore(page, 'outbox')).length === 0);
@@ -178,9 +176,13 @@ const login = async (page, email = 'a@example.invalid') => {
             await other.getByRole('button', { name: 'Consultar estado remoto', exact: true }).click();
             await until(async () => (await readStore(other, 'snapshots'))[0].data.vicios.find(row => row.id === habitId).ativo === false);
             await dialog.getByRole('radio', { name: /Não, manter/ }).check();
-            await dialog.getByRole('button', { name: 'Salvar recaída' }).click();
-            await dialog.getByRole('alert').waitFor();
+            // The other tab may have already disabled submission. Native click is
+            // synchronous and respects disabled, without waiting for reactivation.
+            const saveArchived = dialog.getByRole('button', { name: 'Salvar recaída' });
+            await saveArchived.evaluate(button => button.click());
+            await dialog.getByRole('alert').filter({ hasText: /arquivado/i }).first().waitFor();
             assert.equal((await readStore(page, 'outbox')).length, 0);
+            assert.equal((await stats()).events.recaidas, 2);
             await dialog.getByRole('button', { name: 'Cancelar', exact: true }).click();
             await control('archive-goal-habit', { archived: false });
             await other.getByRole('button', { name: 'Consultar estado remoto', exact: true }).click();

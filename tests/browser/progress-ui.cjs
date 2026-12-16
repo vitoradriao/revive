@@ -70,8 +70,13 @@ const login = async (page, email) => {
             assert.match(await page.getByRole('status').filter({ hasText: 'Cópia parcial' }).textContent(), /Cópia parcial/);
             const output = process.env.REVIVE_BROWSER_ARTIFACTS;
             if (output) fs.mkdirSync(output, { recursive: true });
-            for (const [route, name] of [['/', 'dashboard'], ['/analytics', 'analytics'], ['/conquistas', 'conquistas'], ['/relatorios', 'relatorios'], ['/perfil', 'perfil']]) {
-                await page.goto(base + route);
+            const menu = page.getByRole('navigation', { name: 'Menu principal' });
+            for (const [label, name] of [['Jornada', 'dashboard'], ['Evolução', 'analytics'], ['Conquistas', 'conquistas'], ['Relatórios', 'relatorios'], ['Perfil', 'perfil']]) {
+                if (name !== 'dashboard') {
+                    const oldNotice = await page.getByRole('status').filter({ hasText: 'Cópia parcial' }).elementHandle();
+                    await menu.getByRole('button', { name: label, exact: true }).click();
+                    await oldNotice.waitForElementState('hidden');
+                }
                 await page.getByRole('status').filter({ hasText: 'Cópia parcial' }).waitFor();
                 if (name === 'conquistas') await page.getByText('Conquista permanente', { exact: true }).first().waitFor();
                 else {
@@ -100,12 +105,11 @@ const login = async (page, email) => {
             mode = {};
             await page.getByRole('button', { name: 'Sair', exact: true }).click();
             await login(page, 'b@example.invalid');
-            await page.goto(base + '/relatorios');
+            await menu.getByRole('button', { name: 'Relatórios', exact: true }).click();
             await page.getByText('Nenhum hábito disponível nesta cópia.', { exact: true }).waitFor();
             assert.equal(await page.getByText('30 dias', { exact: true }).count(), 0);
             await page.getByRole('button', { name: 'Sair', exact: true }).click();
             await login(page, 'a@example.invalid');
-            await page.goto(base);
             const heatmap = page.getByRole('region', { name: 'Presença nos últimos 28 dias' });
             await heatmap.getByText('Consultar atividade em texto', { exact: true }).click();
             await heatmap.getByText('2026-02-01: 2 registro(s) de check-in; com recaída registrada.', { exact: true }).waitFor();

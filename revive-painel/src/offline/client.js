@@ -43,7 +43,7 @@ export function createOfflineClient({ session = getSessionManager(), storage = l
   const update = async (check) => {
     const db = store, key = currentKey;
     if (!db) return;
-    const [snapshot, queue, receipts, preferences] = await Promise.all([db.getSnapshot(), db.getQueue(), db.getReceipts(), db.getPreferences?.()]);
+    const { snapshot, queue, receipts, preferences } = await db.getPanelState();
     if (db !== store || key !== currentKey) return;
     check?.();
     publish({ snapshot, queue, receipts, preferences: preferences || null, user: snapshot?.data.usuario || state.user });
