@@ -11,15 +11,7 @@ const freePort = () => new Promise((resolve, reject) => {
     const server = net.createServer(); server.once('error', reject);
     server.listen(0, '127.0.0.1', () => { const port = server.address().port; server.close(() => resolve(port)); });
 });
-const readStore = (page, name) => page.evaluate(({ accountId, name }) => new Promise((resolve, reject) => {
-    const open = indexedDB.open('revive-account-' + accountId);
-    open.onerror = () => reject(open.error);
-    open.onsuccess = () => {
-        const db = open.result, tx = db.transaction(name), request = tx.objectStore(name).getAll();
-        let rows; request.onsuccess = () => { rows = request.result; };
-        tx.oncomplete = () => { db.close(); resolve(rows); }; tx.onabort = () => reject(tx.error);
-    };
-}), { accountId, name });
+const readStore = require('./read-store.cjs')(accountId);
 const until = async check => {
     const deadline = Date.now() + 20000;
     while (!await check()) {
@@ -90,8 +82,10 @@ const closeEditor = page => page.getByRole('button', { name: 'Fechar detalhe', e
             expectedNetworkFailure = true;
             await fetch(base + '/__test/network', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ offline: true }) });
             await quick.getByRole('button', { name: 'Salvar check-in' }).click();
-            await until(async () => (await readStore(page, 'outbox')).length === 1);
-            const [creation] = await readStore(page, 'outbox');
+            await quick.getByRole('status').filter({ hasText: /Salvo neste navegador|Registro confirmado|Intenção salva/ }).waitFor();
+            const saved = await readStore(page, 'outbox');
+            assert.equal(saved.length, 1);
+            const [creation] = saved;
             assert.equal(creation.payload.data_registro, '2026-10-23');
             assert.equal(await quick.getByRole('button', { name: 'Salvar check-in' }).isDisabled(), true);
             await quick.getByRole('button', { name: 'Consultar registros de hoje' }).click();

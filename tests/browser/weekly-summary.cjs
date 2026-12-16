@@ -19,14 +19,7 @@ const login = async (page, email = 'a@example.invalid') => {
     await page.getByRole('button', { name: 'Entrar e continuar', exact: true }).click();
     await page.getByRole('button', { name: 'Sair', exact: true }).waitFor();
 };
-const readStore = (page, name) => page.evaluate(({ ownerId, name }) => new Promise((resolve, reject) => {
-    const request = indexedDB.open('revive-account-' + ownerId);
-    request.onerror = () => reject(request.error);
-    request.onsuccess = () => {
-        const db = request.result, tx = db.transaction(name), rows = tx.objectStore(name).getAll(); let result;
-        rows.onsuccess = () => { result = rows.result; }; tx.oncomplete = () => { db.close(); resolve(result); }; tx.onabort = () => reject(tx.error);
-    };
-}), { ownerId: corpus.ownerId, name });
+const readStore = require('./read-store.cjs')(corpus.ownerId);
 (async () => {
     const results = [];
     for (const engine of (process.env.REVIVE_BROWSER_ENGINES || 'chromium,firefox,webkit').split(',')) {
@@ -99,7 +92,8 @@ const readStore = (page, name) => page.evaluate(({ ownerId, name }) => new Promi
             await until(() => form.getByLabel('Intensidade (0 a 10)').isEnabled());
             await context.setOffline(true);
             await form.getByLabel('Intensidade (0 a 10)').fill('7'); await form.getByRole('button', { name: 'Salvar vontade', exact: true }).click();
-            await until(async () => (await readStore(page, 'outbox')).length === 1);
+            await form.getByRole('status').filter({ hasText: /Vontade salva neste navegador|Falha na sincronização/ }).waitFor();
+            assert.equal((await readStore(page, 'outbox')).length, 1);
             // In-app navigation keeps the offline shell and account generation.
             await page.getByRole('button', { name: 'Evolução', exact: true }).first().click();
             await summary.getByText(/Offline\. Último resumo consolidado/).waitFor();

@@ -4,19 +4,11 @@ const { spawn } = require('node:child_process');
 const playwright = require('playwright');
 const accountId = '00000000-0000-4000-8000-000000000001', habitId = '10000000-0000-4000-8000-000000000001';
 const freePort = () => new Promise(resolve => { const server = net.createServer(); server.listen(0, '127.0.0.1', () => { const port = server.address().port; server.close(() => resolve(port)); }); });
-const until = async check => {
+const until = async (check, interval = 100) => {
     const deadline = Date.now() + 25000;
-    while (!await check()) { if (Date.now() > deadline) throw new Error('Estado esperado de metas/recaídas não chegou.'); await new Promise(resolve => setTimeout(resolve, 100)); }
+    while (!await check()) { if (Date.now() > deadline) throw new Error('Estado esperado de metas/recaídas não chegou.'); await new Promise(resolve => setTimeout(resolve, interval)); }
 };
-const readStore = (page, name, userId = accountId) => page.evaluate(({ name, userId }) => new Promise((resolve, reject) => {
-    const open = indexedDB.open('revive-account-' + userId);
-    open.onerror = () => reject(open.error);
-    open.onsuccess = () => {
-        const db = open.result, tx = db.transaction(name), request = tx.objectStore(name).getAll();
-        let rows; request.onsuccess = () => { rows = request.result; };
-        tx.oncomplete = () => { db.close(); resolve(rows); }; tx.onabort = () => reject(tx.error);
-    };
-}), { name, userId });
+const readStore = require('./read-store.cjs')(accountId);
 const login = async (page, email = 'a@example.invalid') => {
     await page.getByLabel('Email', { exact: true }).fill(email);
     await page.getByLabel('Senha', { exact: true }).fill('Synthetic!1');
@@ -158,7 +150,7 @@ const login = async (page, email = 'a@example.invalid') => {
             const pendingReset = (await readStore(page, 'outbox'))[0];
             assert.equal(pendingReset.payload.resetarContador, true);
             assert.equal((await readStore(page, 'snapshots'))[0].data.vicios.find(row => row.id === habitId).progresso.sequencia_atual_dias, 32);
-            await until(async () => (await readStore(page, 'outbox')).some(row => row.status === 'retry'));
+            await until(async () => (await readStore(page, 'outbox')).some(row => row.status === 'retry'), 500);
             await control('goal-transport', { mode: 'normal' });
             await page.goto(base + '/sincronizacao'); await page.getByRole('button', { name: 'Tentar novamente', exact: true }).click();
             await until(async () => (await readStore(page, 'outbox')).length === 0);
