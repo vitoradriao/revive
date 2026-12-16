@@ -170,9 +170,13 @@ const login = async (page, email = 'a@example.invalid') => {
             await other.getByRole('button', { name: 'Consultar estado remoto', exact: true }).click();
             await until(async () => (await readStore(other, 'snapshots'))[0].data.vicios.find(row => row.id === habitId).ativo === false);
             await dialog.getByRole('radio', { name: /Não, manter/ }).check();
-            await dialog.getByRole('button', { name: 'Salvar recaída' }).click();
-            await dialog.getByRole('alert').waitFor();
+            // The other tab may have already disabled submission. Native click is
+            // synchronous and respects disabled, without waiting for reactivation.
+            const saveArchived = dialog.getByRole('button', { name: 'Salvar recaída' });
+            await saveArchived.evaluate(button => button.click());
+            await dialog.getByRole('alert').filter({ hasText: /arquivado/i }).first().waitFor();
             assert.equal((await readStore(page, 'outbox')).length, 0);
+            assert.equal((await stats()).events.recaidas, 2);
             await dialog.getByRole('button', { name: 'Cancelar', exact: true }).click();
             await control('archive-goal-habit', { archived: false });
             await other.getByRole('button', { name: 'Consultar estado remoto', exact: true }).click();

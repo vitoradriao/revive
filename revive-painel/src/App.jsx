@@ -20,7 +20,7 @@
  * - `/dicas` — Dicas de recuperacao
  *
  * **Layout:** Rotas protegidas sao renderizadas dentro do `AppShell` (sidebar + header).
- * Nao utiliza lazy loading — todos os componentes sao importados estaticamente.
+ * As telas do painel são carregadas juntas ao entrar para permitir navegação offline.
  *
  * **Catch-all:** Qualquer rota nao mapeada redireciona para `/` (autenticado) ou `/login`.
  *
@@ -30,24 +30,14 @@
  * @see {@link module:contexts/AuthContext} Contexto de autenticacao (token, user, authLoading)
  */
 
-import React, { lazy } from 'react';
+import React, { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from './contexts/AuthContext';
-import AppShell from './components/layout/AppShell';
 import ProtectedRoute from './components/layout/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
 import PasswordRecoveryPage from './pages/PasswordRecoveryPage';
 
-const DashboardPage = lazy(() => import('./pages/DashboardPage'));
-const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage'));
-const DetalhesPage = lazy(() => import('./pages/DetalhesPage'));
-const MetasPage = lazy(() => import('./pages/MetasPage'));
-const CalendarPage = lazy(() => import('./pages/CalendarPage'));
-const AchievementsPage = lazy(() => import('./pages/AchievementsPage'));
-const ReportsPage = lazy(() => import('./pages/ReportsPage'));
-const ProfilePage = lazy(() => import('./pages/ProfilePage'));
-const SyncPage = lazy(() => import('./pages/SyncPage'));
-const TipsPage = lazy(() => import('./pages/TipsPage'));
+const PanelRoutes = lazy(() => import('./PanelRoutes'));
 
 /**
  * Componente raiz da aplicacao que define a arvore de rotas.
@@ -88,26 +78,13 @@ export default function App() {
         token && user ? <Navigate to="/" replace /> : <LoginPage />
       } />
 
-      {/* Protected routes inside AppShell */}
-      <Route element={
+      <Route path="/*" element={
         <ProtectedRoute>
-          <AppShell key={`${user?.id}:${sessionEpoch}`} />
+          <Suspense fallback={<p role="status">Carregando painel…</p>}>
+            <PanelRoutes key={`${user?.id}:${sessionEpoch}`} />
+          </Suspense>
         </ProtectedRoute>
-      }>
-        <Route index element={<DashboardPage />} />
-        <Route path="analytics" element={<AnalyticsPage />} />
-        <Route path="metas" element={<MetasPage />} />
-        <Route path="vicios/:id" element={<DetalhesPage />} />
-        <Route path="calendario" element={<CalendarPage />} />
-        <Route path="conquistas" element={<AchievementsPage />} />
-        <Route path="relatorios" element={<ReportsPage />} />
-        <Route path="perfil" element={<ProfilePage />} />
-        <Route path="sincronizacao" element={<SyncPage />} />
-        <Route path="dicas" element={<TipsPage />} />
-      </Route>
-
-      {/* Catch all - redirect to dashboard or login */}
-      <Route path="*" element={<Navigate to={token ? "/" : "/login"} replace />} />
+      } />
     </Routes>
   );
 }

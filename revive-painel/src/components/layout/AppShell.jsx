@@ -89,9 +89,7 @@ const AppShell = () => {
             </aside>
             {alert && <Alert type={alert.type} onClose={() => setAlert(null)}>{alert.message}</Alert>}
             <ErrorBoundary>
-              <React.Suspense fallback={<p role="status">Carregando página…</p>}>
-                <Outlet />
-              </React.Suspense>
+              <Outlet />
             </ErrorBoundary>
           </div>
         </main>
