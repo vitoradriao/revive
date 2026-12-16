@@ -1,56 +1,37 @@
-<p align="center">
-  <img src="revive-painel/public/icons/revive-512.svg" width="88" alt="Ícone do REVIVE">
-</p>
+# ![REVIVE — Um dia de cada vez. Telas de check-in, metas e hábitos no Android.](docs/imagens/revive-android.webp)
 
-<h1 align="center">REVIVE</h1>
+O **REVIVE** é um aplicativo Android de apoio à recuperação de vícios. Registre seu humor, acompanhe os dias de abstinência e defina metas. O diário sincroniza os registros quando a conexão volta.
 
-<p align="center">Acompanhamento de hábitos, metas e progresso na jornada de recuperação.</p>
+**[Guia Android](revive-mobile/README.md)** · [Avaliação](docs/guia-avaliacao.md) · [Documentação](docs/README.md)
 
-<p align="center">
-  <a href="https://github.com/vitoradriao/revive/actions/workflows/tests.yml"><img src="https://github.com/vitoradriao/revive/actions/workflows/tests.yml/badge.svg?branch=main" alt="Status dos testes na main"></a>
-</p>
+## Como testar no Android
 
-<p align="center">
-  <a href="https://revive-beryl.vercel.app">Demonstração web</a> ·
-  <a href="docs/guia-avaliacao.md">Roteiro de avaliação</a> ·
-  <a href="docs/README.md">Documentação</a> ·
-  <a href="revive-mobile/README.md">Aplicativo Android</a>
-</p>
+Siga o [guia de instalação](revive-mobile/README.md) e crie uma conta com um e-mail que você controla. Use **dados fictícios**. O aplicativo e o [painel web](https://revive-beryl.vercel.app) compartilham o banco de desenvolvimento.
 
-## O projeto
+1. Em [Hábitos](docs/imagens/habitos.png), cadastre o hábito e informe a data de início. Para estimar a economia, inclua o gasto diário.
+2. Abra o hábito e faça um [check-in](docs/imagens/check-in.png). Escolha o humor do dia e, se quiser, escreva uma reflexão.
+3. Em [Metas](docs/imagens/metas.png), defina um objetivo, como passar sete dias sem fumar. Depois de dois dias, o aplicativo mostra 29% da meta cumprida.
 
-O REVIVE é um Projeto Integrador da UniEvangélica voltado ao acompanhamento da recuperação de vícios. Reúne um painel web responsivo e um aplicativo mobile conectados à mesma API, com registros diários, metas e visualização do progresso.
+Na aba **Insights**, compare a sequência atual com o recorde de abstinência. Registrar uma recaída não apaga as conquistas anteriores.
 
-O objetivo é oferecer uma forma organizada de acompanhar a jornada pessoal. O aplicativo não substitui acompanhamento profissional.
-
-## Funcionalidades
-
-| Área | Recursos presentes no repositório (disponibilidade varia por plataforma) |
-| --- | --- |
-| Conta | Cadastro, login, perfil e encerramento de sessão |
-| Hábitos | Cadastro, acompanhamento de abstinência e estimativa de economia |
-| Registros | Check-ins, humor, observações e histórico de recaídas |
-| Metas | Criação, acompanhamento e conclusão de objetivos |
-| Progresso | Dashboard, indicadores, calendário e conquistas |
-| Mobile | Cache por usuário, fila de sincronização, lembretes locais e exportação de dados |
-
-Consulte a [matriz de paridade](docs/matriz-paridade.md) para distinguir código integrado, ambiente habilitado e homologação. O mobile possui fila durável; a persistência offline do painel está na issue #58. Há aceites Android específicos com dados sintéticos, mas o [gate integrado #7](https://github.com/vitoradriao/revive/issues/7), iOS e distribuição permanecem pendentes.
+O REVIVE é um Projeto Integrador da UniEvangélica e não substitui o acompanhamento profissional.
 
 ## Arquitetura
 
-```mermaid
-flowchart LR
-    Web["Painel web<br/>React + Vite"] --> API["API REST<br/>Node.js + Express"]
-    Mobile["Aplicativo mobile<br/>React Native + Expo"] --> API
-    Mobile --- Local["SQLite + SecureStore<br/>Dados locais por usuário"]
-    API --> DB["Supabase<br/>PostgreSQL"]
-```
+O painel e o aplicativo usam a mesma API REST. Somente o servidor acessa o Supabase com credenciais privilegiadas.
 
-Os clientes acessam o banco pela API. Credenciais privilegiadas ficam no servidor. Veja as [decisões e os fluxos de arquitetura](docs/arquitetura-fluxograma.md).
+| Componente | Tecnologias | Código |
+| --- | --- | --- |
+| Aplicativo Android | React Native, Expo e SQLite | [`revive-mobile/`](revive-mobile/) |
+| Painel web | React e Vite | [`revive-painel/`](revive-painel/) |
+| API | Node.js e Express | [`index.js`](index.js) e [`mobile-api.js`](mobile-api.js) |
+| Banco de dados | PostgreSQL no Supabase | [`supabase/`](supabase/) |
 
-## Começar pelo ambiente local
+O aplicativo mantém uma [fila de sincronização por usuário](docs/mobile-sync.md) para registros feitos sem conexão. Consulte os [fluxos de arquitetura](docs/arquitetura-fluxograma.md), os [limites do modo offline no painel](docs/web-offline.md) e a [disponibilidade por plataforma](docs/matriz-paridade.md).
 
-Requisitos: **Node.js 22**, npm, Git e um projeto Supabase com o esquema base configurado.
+## Execução local
+
+Para iniciar a API e o painel, use **Node.js 22**, npm, Git e um projeto Supabase.
 
 ```bash
 git clone https://github.com/vitoradriao/revive.git
@@ -59,50 +40,33 @@ npm ci
 npm ci --prefix revive-painel
 ```
 
-Copie `.env.example` para `.env`, preencha as credenciais da API conforme o [guia de instalação](docs/instalacao.md) e execute:
+1. Siga o [guia de migrações](supabase/README.md) para preparar um banco vazio ou atualizar um banco existente.
+2. Copie [`.env.example`](.env.example) para `.env` na raiz e preencha as variáveis da API conforme o [guia de instalação](docs/instalacao.md).
+3. Para testar o login local, confira os [requisitos das sessões web](docs/web-sessions.md) e defina `WEB_AUTH_ENABLED=true` no `.env` após aplicar as migrações.
 
 ```bash
 npm run dev:stack
 ```
 
-O painel abre normalmente em `http://localhost:5173`, com API em `http://localhost:3000/api`. Para o aplicativo, siga o [guia mobile](revive-mobile/README.md).
+O painel fica em [localhost:5173](http://localhost:5173) e a API em [localhost:3000/api](http://localhost:3000/api). O [guia Android](revive-mobile/README.md) explica como conectar o aplicativo à API local.
 
-**Banco novo:** o baseline e as migrations incrementais estão versionados; a issue #6 foi concluída pelo PR #30. Siga os caminhos de [instalação nova e adoção de banco legado](supabase/README.md), conferindo o histórico antes de aplicar SQL. Testes unitários/HTTP isolados não precisam de credenciais reais; a suíte PostgreSQL usa banco descartável e valida instalação, upgrade e transações.
+## Testes
 
-## Qualidade e validação
+[![Testes na branch main](https://github.com/vitoradriao/revive/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/vitoradriao/revive/actions/workflows/tests.yml)
 
 ```bash
-# API, painel e build web
+# Documentação, testes da API e do painel, build web
 npm run validate
 
-# Links locais da documentação
-npm run check:docs
-
-# Tipos, lint e testes do mobile
+# Tipos, lint e testes do aplicativo
 npm ci --prefix revive-mobile
 npm run validate --prefix revive-mobile
 ```
 
-O [GitHub Actions](https://github.com/vitoradriao/revive/actions/workflows/tests.yml) executa a validação da API/painel, a conferência dos links e a validação do mobile. Os comandos, o escopo e os limites de cada suíte estão no [guia de testes](docs/testes.md).
+Para verificar apenas os links locais, execute `npm run check:docs`. Os testes unitários e HTTP usam dados fictícios. A suíte de integração com PostgreSQL usa um banco descartável. Consulte o [guia de testes](docs/testes.md) e o [acompanhamento da validação em aparelhos Android](https://github.com/vitoradriao/revive/issues/7).
 
-## Organização do repositório
+## Contribuição
 
-| Caminho | Conteúdo |
-| --- | --- |
-| `index.js` e `mobile-api.js` | API e regras de acesso aos dados |
-| `revive-painel/` | Aplicação web e seus testes |
-| `revive-mobile/` | Aplicativo, testes e guias Android |
-| `supabase/` | Migrações e orientações sobre o banco |
-| `tests/` | Testes unitários e de integração da API |
-| `docs/` | Guias atuais, evidências e entregas acadêmicas |
-| `.github/` | Automação e modelos de Issues/PRs |
+Consulte o [roadmap](docs/roadmap.md) e as [issues](https://github.com/vitoradriao/revive/issues) para escolher uma tarefa. O [guia de contribuição](CONTRIBUTING.md) descreve o fluxo de revisão por [pull requests](https://github.com/vitoradriao/revive/pulls).
 
-## Documentação e evolução
-
-- [Roteiro de avaliação](docs/guia-avaliacao.md): caminhos para explorar o produto e conferir evidências.
-- [Central de documentação](docs/README.md): instalação, arquitetura, publicação e entregas acadêmicas.
-- [Próximas melhorias](docs/roadmap.md): pendências reais vinculadas às Issues.
-- [Como contribuir](CONTRIBUTING.md): tarefas, branches, commits, validação e revisão.
-- [Releases](https://github.com/vitoradriao/revive/releases): distribuição de arquivos, incluindo o instalador Node.js, com origem e checksum.
-
-As alterações são registradas em [Issues](https://github.com/vitoradriao/revive/issues) e integradas por [Pull Requests](https://github.com/vitoradriao/revive/pulls?q=is%3Apr+is%3Amerged), preservando o histórico de desenvolvimento.
+As [entregas acadêmicas](docs/academico/fase-02/README.md) reúnem os documentos do semestre. Os arquivos distribuídos pelo projeto estão nas [releases](https://github.com/vitoradriao/revive/releases).
