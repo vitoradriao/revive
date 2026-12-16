@@ -6,6 +6,14 @@ Aplicativo Expo/React Native integrado à API do REVIVE, com acompanhamento de h
 
 Nova identidade visual: [17 telas implementadas, validação e teste no Android](docs/identidade-visual-v2.md).
 
+## APK de avaliação
+
+**[Baixar APK Android (115 MB)](https://github.com/vitoradriao/revive/releases/download/banca-2026-11-19/app-release.apk)** · [Notas da versão](https://github.com/vitoradriao/revive/releases/tag/banca-2026-11-19) · [SHA-256](https://github.com/vitoradriao/revive/releases/download/banca-2026-11-19/SHA256SUMS.txt)
+
+Esta pré-versão de **19/11/2026** foi preparada para avaliação acadêmica. O pacote `com.reviveapp.revive.banca` pode ser instalado ao lado do aplicativo normal. Ele usa a API de desenvolvimento e pode não incluir mudanças recentes da `main`.
+
+No Android, abra o arquivo `app-release.apk` para iniciar a instalação. Use uma conta de teste e dados fictícios. A [issue #7](https://github.com/vitoradriao/revive/issues/7) acompanha a validação em aparelhos físicos.
+
 ## Desenvolvimento
 
 Use Node.js 22 e npm. Nesta pasta:
@@ -31,11 +39,7 @@ Os comandos abaixo usam PowerShell, Android SDK e um JDK compatível. Consulte a
 
 Os atalhos **Testar no Android.cmd**, **Abrir Android Studio.cmd** e **Gerar APK.cmd** executam os fluxos correspondentes. Após instalar uma versão de desenvolvimento, `npm start` inicia o servidor para atualizações de JavaScript.
 
-## APK de teste interno
-
-[Baixar o APK Android do EAS](https://expo.dev/artifacts/eas/mZSPfKgPRqC0dgrm5hFNJUZwZwVJEFyWKg6H-dHcHDQ.apk) · [Detalhes do build](https://expo.dev/accounts/reviveapp/projects/revive-mobile/builds/2a7c9894-bfa6-4f2a-8a0b-a631a33c403c)
-
-Esse build foi concluído em **07/09/2026** e pode não conter alterações posteriores da `main`. Usa a API de desenvolvimento e funciona sem Metro. A instalação e os testes de modo avião em aparelho físico são acompanhados na [Issue #7](https://github.com/VitorYunguiar/revive/issues/7).
+## Gerar um novo APK pelo EAS
 
 O projeto EAS é `@reviveapp/revive-mobile`. Para gerar um novo APK pelo perfil `preview`, execute nesta pasta, em PowerShell, com acesso autorizado ao projeto:
 
@@ -53,7 +57,7 @@ A assinatura desse fluxo é gerenciada pelo EAS. Consulte o [checklist de releas
 npm run validate
 ```
 
-O comando verifica tipos TypeScript, lint e testes Jest. Também é possível executar `npm run typecheck`, `npm run lint` e `npm test` separadamente. O mesmo fluxo é executado no job mobile do [GitHub Actions](https://github.com/VitorYunguiar/revive/actions/workflows/tests.yml).
+O comando verifica tipos TypeScript, lint e testes Jest. Também é possível executar `npm run typecheck`, `npm run lint` e `npm test` separadamente. O mesmo fluxo é executado no job mobile do [GitHub Actions](https://github.com/vitoradriao/revive/actions/workflows/tests.yml).
 
 ## Dados locais e limitações
 

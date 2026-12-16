@@ -207,7 +207,7 @@ Os testes cobrem formularios, datas, funcoes de dominio, cliente HTTP e sincroni
 
 O [workflow](../.github/workflows/tests.yml) executa dois jobs independentes: API/painel/documentacao e mobile. O CI usa Node.js 22, instalacao por lockfile e valores ficticios de ambiente para testes. Nao acessa o banco de desenvolvimento nem compila um APK.
 
-As [capturas antigas](evidencias-testes/README.md) sao evidencias historicas. Consulte o commit e os logs da execucao no [GitHub Actions](https://github.com/VitorYunguiar/revive/actions/workflows/tests.yml) para conhecer o resultado atual.
+As [capturas antigas](evidencias-testes/README.md) sao evidencias historicas. Consulte o commit e os logs da execucao no [GitHub Actions](https://github.com/vitoradriao/revive/actions/workflows/tests.yml) para conhecer o resultado atual.
 
 
 ## Resumo semanal web/API (#26)

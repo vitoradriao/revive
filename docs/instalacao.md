@@ -7,12 +7,12 @@
 - Para executar a aplicação com dados: projeto Supabase com as migrations de `supabase/migrations` aplicadas.
 - Para desenvolver Android: ferramentas descritas no [guia Android](../revive-mobile/docs/android-local.md).
 
-O instalador Windows x64 do Node.js 22.20.0 está na [Release de ferramentas](https://github.com/VitorYunguiar/revive/releases/tag/tools-node-v22.20.0), com origem e checksum. Para outras versões ou sistemas, consulte o [site oficial](https://nodejs.org/en/download).
+O instalador Windows x64 do Node.js 22.20.0 está na [Release de ferramentas](https://github.com/vitoradriao/revive/releases/tag/tools-node-v22.20.0), com origem e checksum. Para outras versões ou sistemas, consulte o [site oficial](https://nodejs.org/en/download).
 
 ## 1. Clonar e instalar
 
 ```bash
-git clone https://github.com/VitorYunguiar/revive.git
+git clone https://github.com/vitoradriao/revive.git
 cd revive
 npm ci
 npm ci --prefix revive-painel
@@ -79,4 +79,4 @@ Instale as dependências com `npm ci --prefix revive-mobile` e siga o [README mo
 
 ## Publicação
 
-O ambiente de demonstração usa a [Vercel](deploy-vercel.md). A configuração do [Render](deploy-render.md) é uma alternativa. Builds e instaladores devem ser distribuídos nas [Releases](https://github.com/VitorYunguiar/revive/releases), conforme o [guia de contribuição](../CONTRIBUTING.md).
+O ambiente de demonstração usa a [Vercel](deploy-vercel.md). A configuração do [Render](deploy-render.md) é uma alternativa. Builds e instaladores devem ser distribuídos nas [Releases](https://github.com/vitoradriao/revive/releases), conforme o [guia de contribuição](../CONTRIBUTING.md).

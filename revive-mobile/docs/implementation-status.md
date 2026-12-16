@@ -84,15 +84,15 @@ O texto abaixo mistura fundações antigas e adendos datados. Suas antigas “pr
 ## Verificação local e bloqueios de distribuição
 
 - Testes automatizados usam mocks; não equivalem a validação no banco ou em dispositivo.
-- SQL remoto aplicado no desenvolvimento em 06/09/2026 (07/09 UTC). API e painel publicados na Vercel e validados por HTTPS; APK Android gerado e disponível para instalação interna. Evidências em `supabase-development-validation.md` e `deployment-validation.md`.
+- SQL remoto aplicado no desenvolvimento em 06/09/2026 (07/09 UTC). API e painel publicados na Vercel e validados por HTTPS; APK Android gerado para instalação interna naquela data. Para baixar a pré-versão disponível, consulte o [guia Android](../README.md#apk-de-avaliação). Evidências em `supabase-development-validation.md` e `deployment-validation.md`.
 
 ## Acompanhamento das pendências
 
-- [Validação Android em aparelho](https://github.com/VitorYunguiar/revive/issues/7).
-- [Atomicidade da sincronização](https://github.com/VitorYunguiar/revive/issues/8).
-- [Esquema base do banco](https://github.com/VitorYunguiar/revive/issues/6).
+- [Validação Android em aparelho](https://github.com/vitoradriao/revive/issues/7).
+- [Atomicidade da sincronização](https://github.com/vitoradriao/revive/issues/8).
+- [Esquema base do banco](https://github.com/vitoradriao/revive/issues/6).
 
-Os registros de publicação citados acima são evidências datadas. Para a validação automatizada atual, consulte o [GitHub Actions](https://github.com/VitorYunguiar/revive/actions/workflows/tests.yml).
+Os registros de publicação citados acima são evidências datadas. Para a validação automatizada atual, consulte o [GitHub Actions](https://github.com/vitoradriao/revive/actions/workflows/tests.yml).
 
 ## Diario completo e correcao (#22)
 

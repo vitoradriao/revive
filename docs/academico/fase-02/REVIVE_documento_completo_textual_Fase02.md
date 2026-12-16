@@ -184,8 +184,7 @@ desenvolviment
 o. 
 Notion 
 (Semestre 
-Anterior)  https://www.notion.so/REVIVE -
-1e3adcf9a7868044aaebf445e2247305  Workspace do 
+Anterior)  [REVIVE no Notion](https://www.notion.so/REVIVE-1e3adcf9a7868044aaebf445e2247305)  Workspace do
 projeto com 
 documentação 
 e artefatos do 
@@ -193,8 +192,7 @@ semestre
 anterior.  
 Figma 
 (Protótipo 
-Visual)  https://www.figma.com/design/1keY3WNeLoTr4KGegWctv
-V/REVIVE -WEB -v.1.2 Protótipo visual 
+Visual)  [REVIVE WEB v.1.2 no Figma](https://www.figma.com/design/1keY3WNeLoTr4KGegWctvV/REVIVE-WEB-v.1.2) Protótipo visual
 e design da 
 aplicação web.  
  

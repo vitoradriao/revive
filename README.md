@@ -2,11 +2,11 @@
 
 O **REVIVE** é um aplicativo Android de apoio à recuperação de vícios. Registre seu humor, acompanhe os dias de abstinência e defina metas. O diário sincroniza os registros quando a conexão volta.
 
-**[Guia Android](revive-mobile/README.md)** · [Avaliação](docs/guia-avaliacao.md) · [Documentação](docs/README.md)
+**[Baixar APK](https://github.com/vitoradriao/revive/releases/download/banca-2026-11-19/app-release.apk)** · [Guia Android](revive-mobile/README.md) · [Documentação](docs/README.md)
 
 ## Como testar no Android
 
-Siga o [guia de instalação](revive-mobile/README.md) e crie uma conta com um e-mail que você controla. Use **dados fictícios**. O aplicativo e o [painel web](https://revive-beryl.vercel.app) compartilham o banco de desenvolvimento.
+O [APK de 19/11/2026](https://github.com/vitoradriao/revive/releases/tag/banca-2026-11-19) é uma **pré-versão para avaliação acadêmica**. Ele instala o REVIVE separadamente e pode não incluir as mudanças mais recentes. Consulte o [roteiro de avaliação](docs/guia-avaliacao.md) e use **dados fictícios**. O aplicativo e o [painel web](https://revive-beryl.vercel.app) compartilham o banco de desenvolvimento.
 
 1. Em [Hábitos](docs/imagens/habitos.png), cadastre o hábito e informe a data de início. Para estimar a economia, inclua o gasto diário.
 2. Abra o hábito e faça um [check-in](docs/imagens/check-in.png). Escolha o humor do dia e, se quiser, escreva uma reflexão.
@@ -48,7 +48,7 @@ npm ci --prefix revive-painel
 npm run dev:stack
 ```
 
-O painel fica em [localhost:5173](http://localhost:5173) e a API em [localhost:3000/api](http://localhost:3000/api). O [guia Android](revive-mobile/README.md) explica como conectar o aplicativo à API local.
+Abra o [painel local](http://localhost:5173) e consulte a [documentação da API](http://localhost:3000/api/docs). O [guia Android](revive-mobile/README.md) explica como conectar o aplicativo à API local.
 
 ## Testes
 
