@@ -8,6 +8,12 @@ const until = async (check, interval = 100) => {
     const deadline = Date.now() + 25000;
     while (!await check()) { if (Date.now() > deadline) throw new Error('Estado esperado de metas/recaídas não chegou.'); await new Promise(resolve => setTimeout(resolve, interval)); }
 };
+// A local goal can render before the preceding submission releases the form.
+// Wait for an actionable button, then send both clicks in the same event loop turn.
+const doubleSubmit = async locator => {
+    await locator.click({ trial: true });
+    await locator.evaluate(button => { button.click(); button.click(); });
+};
 const readStore = require('./read-store.cjs')(accountId);
 const login = async (page, email = 'a@example.invalid') => {
     await page.getByLabel('Email', { exact: true }).fill(email);
@@ -75,14 +81,14 @@ const login = async (page, email = 'a@example.invalid') => {
             await page.getByLabel('Descrição da meta', { exact: true }).fill('Meta offline sintética');
             await page.getByLabel('Dias objetivo', { exact: true }).fill('30');
             expectedNetworkFailure = true; await control('network', { offline: true });
-            await page.getByRole('button', { name: 'Adicionar meta', exact: true }).evaluate(button => { button.click(); button.click(); });
+            await doubleSubmit(page.getByRole('button', { name: 'Adicionar meta', exact: true }));
             await until(async () => (await readStore(page, 'outbox')).length === 1);
             console.log(engine + ': criação offline');
             const [creation] = await readStore(page, 'outbox');
             assert.equal(creation.type, 'goal.create'); assert.equal(creation.payload.dias_abstinencia_inicio, undefined);
             const local = page.getByRole('group', { name: 'Meta: Meta offline sintética', exact: true });
             await local.getByText(/Base será confirmada/).waitFor();
-            await local.getByRole('button', { name: 'Marcar como concluída' }).evaluate(button => { button.click(); button.click(); });
+            await doubleSubmit(local.getByRole('button', { name: 'Marcar como concluída' }));
             await until(async () => (await readStore(page, 'outbox')).length === 2);
             console.log(engine + ': conclusão dependente');
             const child = (await readStore(page, 'outbox')).find(row => row.type === 'goal.complete');
