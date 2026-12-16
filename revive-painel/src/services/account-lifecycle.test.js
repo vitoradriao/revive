@@ -19,7 +19,7 @@ async function fixture({ openFails = false, confirmedCleanup = false } = {}) {
   };
   let queue = [{ id: 'intent-a' }];
   const store = { userId: 'account-a', close: vi.fn(),
-    recoverInterrupted: async () => {}, getQueue: vi.fn(async () => queue), getReceipts: async () => [], getSnapshot: async () => null,
+    recoverInterrupted: async () => {}, getQueue: vi.fn(async () => queue), getPanelState: async () => ({ queue, receipts: [], snapshot: null, preferences: null }),
     clearAccount: vi.fn(async () => { queue = []; }) };
   localStorage.setItem('revive_theme', 'dark');
   localStorage.setItem('revive_offline_account', JSON.stringify({ userId: 'account-a', epoch: 'generation-a' }));

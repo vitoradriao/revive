@@ -66,6 +66,10 @@ async function stopFixture(child) {
       assert.ok(cached.includes('/index.html')); assert.ok(cached.includes('/asset-manifest.json'));
       assert.ok(cached.some(url => /^\/assets\/.*\.js$/.test(url)));
       assert.ok(cached.some(url => /^\/assets\/.*\.css$/.test(url)));
+      const manifest = await (await page.request.get(base + '/asset-manifest.json')).json();
+      const routes = Object.values(manifest).filter(entry => entry.isDynamicEntry);
+      assert.ok(routes.length > 0, 'expected lazy routes');
+      for (const route of routes) assert.ok(cached.includes('/' + route.file), 'uncached route: ' + route.file);
       assert.ok(cached.every(url => !url.startsWith('/api')));
       // Turning off only the page network may leave service-worker requests online.
       // Stop this test's own server as well: the private request must really be unavailable.

@@ -30,23 +30,24 @@
  * @see {@link module:contexts/AuthContext} Contexto de autenticacao (token, user, authLoading)
  */
 
-import React from 'react';
+import React, { lazy } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from './contexts/AuthContext';
 import AppShell from './components/layout/AppShell';
 import ProtectedRoute from './components/layout/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
 import PasswordRecoveryPage from './pages/PasswordRecoveryPage';
-import DashboardPage from './pages/DashboardPage';
-import AnalyticsPage from './pages/AnalyticsPage';
-import DetalhesPage from './pages/DetalhesPage';
-import MetasPage from './pages/MetasPage';
-import CalendarPage from './pages/CalendarPage';
-import AchievementsPage from './pages/AchievementsPage';
-import ReportsPage from './pages/ReportsPage';
-import ProfilePage from './pages/ProfilePage';
-import SyncPage from './pages/SyncPage';
-import TipsPage from './pages/TipsPage';
+
+const DashboardPage = lazy(() => import('./pages/DashboardPage'));
+const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage'));
+const DetalhesPage = lazy(() => import('./pages/DetalhesPage'));
+const MetasPage = lazy(() => import('./pages/MetasPage'));
+const CalendarPage = lazy(() => import('./pages/CalendarPage'));
+const AchievementsPage = lazy(() => import('./pages/AchievementsPage'));
+const ReportsPage = lazy(() => import('./pages/ReportsPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const SyncPage = lazy(() => import('./pages/SyncPage'));
+const TipsPage = lazy(() => import('./pages/TipsPage'));
 
 /**
  * Componente raiz da aplicacao que define a arvore de rotas.
